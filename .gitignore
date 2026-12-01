@@ -1,0 +1,29 @@
+# Local agent settings, skills and session data
+.agents/
+.codex/
+.claude/
+.claude-mem/
+.impeccable/
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+skills/
+
+# Local credentials and caches
+.aws/
+.envrc
+*.pem
+*.key
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Dependencies and build output
+node_modules/
+.docusaurus/
+build/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example

@@ -1,0 +1,69 @@
+name: Publicar portal de lectura
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/docs/**'
+      - 'packages/content/**'
+      - 'package-lock.json'
+      - '.github/workflows/deploy-docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flight7-production-docs
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && vars.DOCS_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Compilar la documentación
+        run: npm run build --workspace apps/docs
+        env:
+          DOCS_SITE_URL: ${{ vars.DOCS_SITE_URL }}
+      - name: Identificar revisión y páginas afectadas
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > apps/docs/build/flight7-revision
+          python3 deploy/release-manifest.py apps/docs/build
+      - name: Activar los artefactos en el VPS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VPS_HOST: ${{ vars.DOCS_VPS_HOST }}
+          SSH_KEY: ${{ secrets.DOCS_VPS_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DOCS_VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [[ "$VPS_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
+          : "${SSH_KEY:?Falta la llave de despliegue}"
+          : "${SSH_KNOWN_HOSTS:?Falta la clave pública del VPS}"
+          current_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$current_sha" != "$GITHUB_SHA" ]]; then
+            printf 'Hay una revisión más reciente en main.\n' >&2
+            exit 1
+          fi
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          chmod 700 "$ssh_dir"
+          printf '%s\n' "$SSH_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          chmod 600 "$ssh_dir/key" "$ssh_dir/known_hosts"
+          tar -czf - -C apps/docs/build . |
+            ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=12 \
+              -o IdentitiesOnly=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+              -i "$ssh_dir/key" "flight7-deploy@$VPS_HOST" "publish $GITHUB_SHA"

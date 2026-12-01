@@ -1,0 +1,18 @@
+[Unit]
+Description=Flight7 Documentation API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=flight7
+Group=flight7
+WorkingDirectory=/srv/flight7/app/apps/api
+EnvironmentFile=/etc/flight7/api.env
+Environment=NODE_ENV=production
+ExecStart=/usr/local/bin/node dist/server.js
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

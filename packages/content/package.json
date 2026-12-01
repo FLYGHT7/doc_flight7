@@ -1,0 +1,19 @@
+{
+  "name": "@flight7/content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./video": "./video.js",
+    "./docusaurus": "./docusaurus.js"
+  },
+  "dependencies": {
+    "js-yaml": "4.3.2",
+    "mdast-util-to-markdown": "2.1.0",
+    "remark-directive": "3.0.1",
+    "remark-gfm": "4.0.1",
+    "remark-parse": "11.0.0",
+    "unified": "11.0.4"
+  }
+}

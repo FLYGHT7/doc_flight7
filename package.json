@@ -1,0 +1,26 @@
+{
+  "name": "flight7-docs",
+  "private": true,
+  "engines": {
+    "node": "^26.0.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:local": "bash scripts/dev-local.sh",
+    "dev:docs": "npm run dev --workspace apps/docs",
+    "dev:admin": "npm run dev --workspace apps/admin",
+    "dev:api": "npm run dev --workspace apps/api",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test:content": "node --test packages/content/test/*.test.js",
+    "test:access": "node --test apps/api/test/access-policy.test.mjs",
+    "verify:build": "node --test apps/api/test/production-routing.test.mjs",
+    "verify:dev": "node --test apps/admin/test/development-proxy.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}
