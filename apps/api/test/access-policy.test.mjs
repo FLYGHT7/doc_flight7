@@ -4,8 +4,8 @@ import { readPortalConfig } from "../src/config/env.ts";
 import { acceptablePassword, matchesPassword, passwordHash } from "../src/modules/auth/password.ts";
 import { protectWrites, requireAdministrator } from "../src/modules/auth/routes.ts";
 
-test("las claves tienen salts independientes y verifican contra su hash", async () => {
-  const password = "Contraseña de prueba con suficiente longitud";
+test("passwords have independent salts and verify against their hashes", async () => {
+  const password = "A sufficiently long test password";
   assert.equal(acceptablePassword("corta"), false);
   assert.equal(acceptablePassword("🙂".repeat(129)), false);
   assert.equal(acceptablePassword(password), true);
@@ -17,7 +17,7 @@ test("las claves tienen salts independientes y verifican contra su hash", async 
   assert.equal(await matchesPassword(password), false);
 });
 
-test("solo una sesión administradora pasa el middleware editorial", () => {
+test("only an administrator session can pass the editorial middleware", () => {
   function check(role) {
     let next;
     requireAdministrator({}, { locals: { session: role && { role } } }, (error) => { next = error; });
@@ -28,7 +28,7 @@ test("solo una sesión administradora pasa el middleware editorial", () => {
   assert.equal(check("admin"), undefined);
 });
 
-test("los cambios de sesión y contenido requieren el origen del portal", () => {
+test("session and content writes require the portal origin", () => {
   const guard = protectWrites("https://docs.flight7.test");
   function check(method, origin) {
     let next;
@@ -41,7 +41,7 @@ test("los cambios de sesión y contenido requieren el origen del portal", () => 
   assert.equal(check("PUT", "https://docs.flight7.test.other").status, 403);
 });
 
-test("la configuración de producción requiere HTTPS incluso en localhost", () => {
+test("production settings require HTTPS even on localhost", () => {
   assert.equal(readPortalConfig({}), undefined);
   const env = { DATABASE_URL: "postgresql://localhost/flight7", SITE_ORIGIN: "http://127.0.0.1:5173" };
   const development = readPortalConfig(env);

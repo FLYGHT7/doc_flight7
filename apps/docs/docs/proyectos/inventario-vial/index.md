@@ -1,12 +1,12 @@
 ---
-title: Inventario vial
-description: Proyecto de ejemplo para documentar un inventario vial en QGIS.
+title: Road inventory
+description: Example project for documenting a road inventory in QGIS.
 slug: /inventario-vial
 sidebar_position: 1
 ---
 
-Esta documentación de ejemplo muestra cómo mantener un inventario de tramos viales en QGIS. Usa un proyecto de práctica y una capa con geometría de línea.
+This example shows how to maintain an inventory of road segments in QGIS. It uses a practice project and a line layer.
 
-## Guías
+## Guides
 
-- [Actualizar capas](./actualizar-capas.md) explica cómo editar atributos y comprobar los cambios antes de guardar.
+- [Update layers](./actualizar-capas.md) explains how to edit attributes and check the changes before saving.

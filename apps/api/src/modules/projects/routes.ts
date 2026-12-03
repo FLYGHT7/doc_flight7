@@ -26,13 +26,13 @@ export function createProjectsRouter(pool: Pool) {
         [slug, title, description],
       );
       const project = projects.rows[0];
-      if (!project) throw new HttpError(409, "project_exists", "Ya existe un proyecto con esta dirección.");
+      if (!project) throw new HttpError(409, "project_exists", "A project already uses this address.");
       const inserted = await db.query<DocumentRow>(
         `INSERT INTO documents (project_id, slug, path, title, description, sidebar_position, markdown, front_matter)
          VALUES ($1, 'index', $2, $3, $4, 1, $5, $6) RETURNING *`,
         [
           project.id, `${docsPath}/${slug}/index.md`, title, description,
-          "## Requisitos\n\n- Versión de QGIS\n- Capas y datos necesarios\n\n## Procedimiento\n\n1. Describe el primer paso.\n",
+          "## Requirements\n\n- QGIS version\n- Required layers and data\n\n## Procedure\n\n1. Describe the first step.\n",
           { slug: `/${slug}` },
         ],
       );
@@ -46,7 +46,7 @@ export function createProjectsRouter(pool: Pool) {
   router.get("/:id/documents", async (request, response) => {
     const projectId = uuid(request.params.id);
     const projects = await pool.query<Project>("SELECT * FROM projects WHERE id = $1", [projectId]);
-    if (!projects.rows[0]) throw new HttpError(404, "project_not_found", "No se encontró el proyecto.");
+    if (!projects.rows[0]) throw new HttpError(404, "project_not_found", "Project not found.");
     const docs = await pool.query<Omit<DocumentRow, "markdown">>(
       `SELECT id, project_id, slug, path, base_blob_sha, published_revision, title,
          description, sidebar_position, front_matter, revision, updated_at
@@ -61,11 +61,11 @@ export function createProjectsRouter(pool: Pool) {
     const projectId = uuid(request.params.id);
     const { title, description } = editorialFields(asRecord(request.body));
     const slug = slugFor(title);
-    if (slug === "index") throw new HttpError(422, "reserved_slug", "El nombre «index» está reservado para la portada.");
+    if (slug === "index") throw new HttpError(422, "reserved_slug", "The name “index” is reserved for the project home page.");
     const document = await inTransaction(pool, async (db) => {
       const projects = await db.query<Project>("SELECT * FROM projects WHERE id = $1 FOR UPDATE", [projectId]);
       const project = projects.rows[0];
-      if (!project) throw new HttpError(404, "project_not_found", "No se encontró el proyecto.");
+      if (!project) throw new HttpError(404, "project_not_found", "Project not found.");
       const result = await db.query<DocumentRow>(
         `INSERT INTO documents (project_id, slug, path, title, description, sidebar_position, markdown, front_matter)
          SELECT $1, $2, $3, $4, $5, COALESCE(max(sidebar_position), 0) + 1, '', $6 FROM documents WHERE project_id = $1
@@ -73,7 +73,7 @@ export function createProjectsRouter(pool: Pool) {
         [projectId, slug, `${docsPath}/${project.slug}/${slug}.md`, title, description, { slug: `/${project.slug}/${slug}` }],
       );
       const created = result.rows[0];
-      if (!created) throw new HttpError(409, "document_exists", "Ya existe una guía con esta dirección en el proyecto.");
+      if (!created) throw new HttpError(409, "document_exists", "A guide in this project already uses this address.");
       await saveRevision(db, created);
       return documentDetail(created);
     });

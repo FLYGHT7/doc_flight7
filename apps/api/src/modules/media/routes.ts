@@ -9,7 +9,7 @@ export function createMediaRouter(pool: Pool, bin: string) {
 
   router.post("/", express.raw({ type: ["image/png", "image/jpeg", "image/webp"], limit: "6mb", inflate: false }), async (request, response) => {
     if (!Buffer.isBuffer(request.body) || !request.body.length) {
-      throw new HttpError(415, "unsupported_image", "Selecciona una captura JPEG, PNG o WebP.");
+      throw new HttpError(415, "unsupported_image", "Select a JPEG, PNG, or WebP screenshot.");
     }
     const type = request.get("content-type")?.split(";")[0].trim().toLowerCase() ?? "";
     const bytes = await optimizeImage(bin, request.body, type);
@@ -26,7 +26,7 @@ export function createMediaRouter(pool: Pool, bin: string) {
       "SELECT content_type, data FROM media WHERE id = $1", [uuid(request.params.id)],
     );
     const image = rows[0];
-    if (!image) throw new HttpError(404, "media_not_found", "No se encontró la captura.");
+    if (!image) throw new HttpError(404, "media_not_found", "Screenshot not found.");
     response.set({
       "Content-Type": image.content_type,
       "Cache-Control": "no-store",

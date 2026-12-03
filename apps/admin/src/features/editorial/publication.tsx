@@ -3,12 +3,12 @@ import { errorMessage } from "../../lib/api-client";
 import { editorial, type Document, type Publication } from "./api";
 
 const labels: Record<Publication["status"], string> = {
-  queued: "En cola",
-  validating: "Validando contenido",
-  deploying: "Desplegando en el portal",
+  queued: "Queued",
+  validating: "Validating content",
+  deploying: "Deploying to the portal",
   published: "Publicada",
-  failed: "Falló la publicación",
-  conflict: "El documento publicado cambió",
+  failed: "Publishing failed",
+  conflict: "The published document changed",
 };
 
 const active = (item?: Publication) =>
@@ -85,7 +85,7 @@ export function DocumentPublication({
   const latestFailed = latest?.revision === revision && (latest.status === "failed" || latest.status === "conflict");
 
   async function restore(publication: Publication) {
-    if (!window.confirm(`¿Quieres usar la revisión ${publication.revision} como nuevo borrador?`)) return;
+    if (!window.confirm(`Use revision ${publication.revision} as the new draft?`)) return;
     setBusy(true);
     setError("");
     try {
@@ -100,12 +100,12 @@ export function DocumentPublication({
 
   return (
     <section className="publication-panel" aria-labelledby="publicacion-titulo">
-      <h2 id="publicacion-titulo">Publicación</h2>
-      {loading && <p role="status">Consultando el historial…</p>}
+      <h2 id="publicacion-titulo">Publishing</h2>
+      {loading && <p role="status">Loading history…</p>}
       {latest && (
         <div className="publication-status">
           <strong role="status">{labels[latest.status]}</strong>
-          <span>Revisión {latest.revision}</span>
+          <span>Revision {latest.revision}</span>
           {latest.error && <p className="form-error">{latest.error}</p>}
         </div>
       )}
@@ -117,28 +117,28 @@ export function DocumentPublication({
           onClick={() => void submit()}
           disabled={!ready || busy || loading || pending || revisionPublished || latestFailed}
         >
-          {busy ? "Enviando…" : "Publicar"}
+          {busy ? "Submitting…" : "Publish"}
         </button>
         {latest?.status === "failed" && latest.revision === revision && (
           <button className="button" type="button" onClick={() => void submit(latest)} disabled={!ready || busy}>
-            Reintentar publicación
+            Retry publication
           </button>
         )}
-        {openUrl && <a className="button" href={openUrl} target="_blank" rel="noopener noreferrer">Ver página publicada</a>}
-        {error && <button className="button" type="button" onClick={() => setRefresh((value) => value + 1)}>Actualizar estado</button>}
+        {openUrl && <a className="button" href={openUrl} target="_blank" rel="noopener noreferrer">View published page</a>}
+        {error && <button className="button" type="button" onClick={() => setRefresh((value) => value + 1)}>Refresh status</button>}
       </div>
-      {!ready && <p className="field-note">La publicación usa la última revisión guardada.</p>}
+      {!ready && <p className="field-note">Publishing uses the latest saved revision.</p>}
       {items.length > 0 && (
         <details className="publication-history">
-          <summary>Ver historial de publicación</summary>
+          <summary>View publication history</summary>
           <ul>
             {items.map((item) => (
               <li key={item.id}>
-                <span>Revisión {item.revision} · {labels[item.status]}</span>
-                <time dateTime={item.updatedAt}>{new Date(item.updatedAt).toLocaleString("es-HN")}</time>
+                <span>Revision {item.revision} · {labels[item.status]}</span>
+                <time dateTime={item.updatedAt}>{new Date(item.updatedAt).toLocaleString("en")}</time>
                 {item.status === "published" && item.revision !== revision && (
                   <button className="button" type="button" disabled={!ready || busy || pending} onClick={() => void restore(item)}>
-                    Recuperar revisión {item.revision}
+                    Restore revision {item.revision}
                   </button>
                 )}
               </li>

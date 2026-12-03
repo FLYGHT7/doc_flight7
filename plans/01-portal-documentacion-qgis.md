@@ -1,140 +1,140 @@
-# Portal de documentación de proyectos QGIS de Flight7
+# Flight7 QGIS documentation portal
 
-## Objetivo principal
+## Main objective
 
-Una persona encargada de la documentación puede entrar al portal de Flight7, crear un proyecto o editar sus guías y publicar una página con títulos, listas, tablas, capturas y videos usando controles en español. El equipo consulta la versión publicada en Docusaurus y Flight7 conserva cada guía como un archivo `.md` versionado.
+A documentation administrator can sign in to Flight7, create a project or edit its guides, and publish a page with headings, lists, tables, screenshots, and videos using English controls. The team reads the published version in Docusaurus, and Flight7 stores each guide as a versioned `.md` file.
 
-## Experiencia de la primera versión
+## First-release experience
 
-- **Lectura.** Entrar al catálogo, elegir un proyecto QGIS y navegar por sus guías. Cada proyecto tiene una portada y puede incluir requisitos, procedimiento y problemas frecuentes.
-- **Edición.** Elegir **Nuevo proyecto**, **Nueva guía** o **Editar guía**. El formulario controla título, resumen y orden. La barra de herramientas ofrece subtítulos, formato, enlaces, listas, tablas, imágenes y video. La persona puede pegar texto, arrastrar capturas y editar celdas con el teclado.
-- **Publicación.** El panel guarda automáticamente, muestra **Guardando…**, **Borrador guardado** o un error con opción de reintento, y permite abrir una vista previa privada. **Publicar** inicia la validación y muestra el avance. **Ver página publicada** aparece cuando la revisión está disponible en el portal.
-- **Video.** La primera versión incrusta un video al pegar un enlace de un proveedor aprobado con acceso para la audiencia del portal. Flight7 puede decidir en el piloto si necesita cargar MP4 directamente y quién alojaría esos archivos.
+- **Reading.** Open the catalog, choose a QGIS project, and browse its guides. Each project has a home page and can include requirements, procedures, and common issues.
+- **Editing.** Choose **New project**, **New guide**, or open an existing guide to edit it. The form controls the title, summary, and sidebar position. The toolbar offers headings, formatting, links, lists, tables, images, and video. Authors can paste text, drag in screenshots, and edit table cells with the keyboard.
+- **Publishing.** The panel saves automatically, shows **Saving…**, **Draft saved**, or an error with a retry option, and provides a private preview. **Publish** starts validation and shows progress. **View published page** appears once the revision is available on the portal.
+- **Video.** The first release embeds a video from a pasted URL to an approved provider that the intended audience can access. During the pilot, Flight7 can decide whether to support MP4 uploads and where to host the files.
 
-## Arquitectura propuesta
+## Proposed architecture
 
-| Componente | Responsabilidad |
+| Component | Responsibility |
 | --- | --- |
-| Docusaurus | Generar el sitio estático a partir de `.md`, con navegación por proyecto. La lectura usa la versión desplegada. |
-| Panel en `/admin/` | Aplicación React y TypeScript compilada con Vite. MDXEditor proporciona la edición visual y el panel consume la API desde el navegador. |
-| API en `/api/` | Servidor Node.js, Express y TypeScript. Autentica y autoriza las solicitudes, y gestiona proyectos, borradores, capturas y publicaciones. |
-| Identidad | Inicio de sesión local por correo y contraseña. Se crea la primera cuenta administradora mediante `ADMIN_EMAIL` y `ADMIN_PASSWORD` del entorno. La persona administradora crea cuentas individuales y decide cuándo activarlas. Los roles de administración y lectura se comprueban en servidor. |
-| PostgreSQL | Guardar borradores, revisiones de autosave, solicitudes de publicación y eventos de auditoría. El contenido del borrador se guarda en Markdown. |
-| Almacenamiento privado | Recibir las capturas de borradores. Las imágenes optimizadas que se publican se versionan junto a la guía. El proveedor de video gestiona la reproducción y sus permisos. |
-| Git y entrega continua | Conservar el Markdown publicado y sus imágenes en Git. El repositorio comienza localmente. Para habilitar la publicación automatizada al VPS se configura un remoto privado de GitHub, una GitHub App y GitHub Actions. |
+| Docusaurus | Builds the static site from Markdown with navigation by project. Readers see the deployed version. |
+| Panel at `/admin/` | React and TypeScript application built with Vite. MDXEditor provides visual editing. The browser communicates with the API. |
+| API at `/api/` | Node.js, Express, and TypeScript server. It authenticates requests, enforces permissions, and handles projects, drafts, screenshots, and publications. |
+| Identity | Email and password sign-in. The initial administrator account is created from `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Administrators create and activate individual accounts. The server enforces the administrator and reader roles. |
+| PostgreSQL | Stores drafts, autosave revisions, publication requests, and audit events. Draft content is stored as Markdown. |
+| Private storage | Receives draft screenshots. Optimized published images are versioned alongside their guides. The video provider manages playback and permissions. |
+| Git and continuous delivery | Keeps published Markdown and images in Git. The repository starts locally. Configure a GitHub remote and Actions for delivery to the VPS, and a GitHub App with a private repository for publishing from the panel. |
 
-El portal ofrece un mismo dominio con rutas separadas para lectura y administración. La propuesta parte de **lectura interna por defecto** hasta que Flight7 confirme la audiencia. El acceso de lectura cubre HTML, paquetes JavaScript, imágenes, índices de búsqueda si se incorporan, vistas previas desplegadas y accesos directos al origen. La vista previa de borrador exige permiso de edición.
+The portal uses a single domain with separate routes for reading and administration. The proposal assumes **internal readership by default** until Flight7 confirms the audience. Reader access applies to HTML, JavaScript bundles, images, any future search indexes, deployed previews, and direct origin access. A draft preview requires editing permission.
 
-### Producción en el VPS Ubuntu
+### Production on the Ubuntu VPS
 
-- El VPS Ubuntu de Flight7 es el destino de producción. El proxy del VPS termina HTTPS, sirve Docusaurus en `/` y el panel compilado en `/admin/`, y reenvía `/api/` a Express. Se propone Nginx si el VPS necesita un proxy para este dominio. [Despliegue de Docusaurus](https://docusaurus.io/docs/deployment) · [Archivos estáticos y proxy en Nginx](https://nginx.org/en/docs/beginners_guide.html)
-- Express escucha en la interfaz local y se propone gestionarlo con systemd usando una cuenta de servicio. El proceso de publicación tendrá su propia unidad cuando se implemente. En modo interno, el acceso de lectura se comprueba antes de servir los archivos estáticos.
-- La automatización construye un artefacto de Docusaurus identificado por el commit y lo transfiere al VPS. Activa la nueva versión tras comprobar sus archivos, verifica la URL HTTPS de la guía y registra el resultado. La versión anterior queda disponible para restauración. Una publicación editorial actualiza el sitio de lectura y sus imágenes. El panel y la API tienen su propio despliegue de código.
+- Flight7 uses an Ubuntu VPS for production. The proxy terminates HTTPS, serves Docusaurus at `/` and the compiled panel at `/admin/`, and forwards `/api/` to Express. Use Nginx if the VPS needs a proxy for the domain. [Deploy Docusaurus](https://docusaurus.io/docs/deployment) · [Static files and proxying in Nginx](https://nginx.org/en/docs/beginners_guide.html)
+- Express listens on loopback and runs under systemd with a service account. The publisher uses its own service unit. In internal mode, the proxy checks reader access before serving static files.
+- The automation builds a Docusaurus artifact identified by its commit and transfers it to the VPS. It promotes the new release after checking the files, verifies the guide URL and records the result. The previous release remains available for rollback. Editorial publishing updates the reading site and its images. The panel and API have their own deployment process.
 
 ```mermaid
 flowchart LR
-    admin["Persona administradora"] --> panel["Panel en /admin"]
-    panel --> api["API en Node.js y Express"]
-    api --> borradores["Borradores en PostgreSQL"]
-    api --> imagenes["Capturas privadas"]
-    borradores --> publicador
-    imagenes --> publicador
-    publicador --> git["Markdown e imágenes en Git"]
-    git --> compilacion["Compilación de Docusaurus"]
-    compilacion --> portal["Portal de lectura"]
-    lector["Equipo Flight7"] --> portal
+    admin["Administrator"] --> panel["Panel at /admin"]
+    panel --> api["Node.js and Express API"]
+    api --> drafts["PostgreSQL drafts"]
+    api --> images["Private screenshots"]
+    drafts --> publisher
+    images --> publisher
+    publisher --> git["Markdown and images in Git"]
+    git --> build["Docusaurus build"]
+    build --> portal["Reading portal"]
+    reader["Flight7 team"] --> portal
 ```
 
-### Estructura prevista del repositorio
+### Planned repository structure
 
 ```text
 doc_flight7/
 ├── apps/
-│   ├── docs/               # Docusaurus y guías Markdown
-│   ├── admin/              # Panel React + Vite
-│   └── api/                # Node.js + Express, migraciones y publicación
+│   ├── docs/               # Docusaurus and Markdown guides
+│   ├── admin/              # React and Vite panel
+│   └── api/                # Node.js and Express, migrations, and publishing
 ├── packages/
-│   └── content/            # Contrato Markdown compartido
+│   └── content/            # Shared Markdown contract
 ├── .github/
 │   └── workflows/
 ├── plans/
 └── README.md
 ```
 
-El [plan de estructura de archivos](02-estructura-de-archivos.md) detalla los módulos, sus dependencias, los puntos de entrada y el orden de implementación de la fase 1.
+The [repository layout plan](02-estructura-de-archivos.md) describes the modules, dependencies, entry points, and order of implementation for phase 1.
 
-Las carpetas de proyecto organizan la navegación. Cada guía recibe un identificador y una ruta estable, por ejemplo `/proyectos/inventario-vial/actualizar-capas`. Cambiar el título mantiene sus enlaces. Al crear un proyecto, el panel genera la portada y su categoría en la primera publicación. Su plantilla puede pedir la versión de QGIS, complementos, insumos y pasos de trabajo. Los proyectos QGIS, capas y otros archivos pesados se referencian mediante enlaces a ubicaciones autorizadas por Flight7. [Navegación autogenerada](https://docusaurus.io/docs/sidebar/autogenerated) · [Metadatos para documentos](https://docusaurus.io/docs/api/plugins/@docusaurus/plugin-content-docs#markdown-front-matter) · [Manual de QGIS](https://docs.qgis.org/3.44/en/docs/user_manual/introduction/browser.html)
+Project directories organize navigation. Each guide has a stable identifier and route, such as `/proyectos/inventario-vial/actualizar-capas`. Changing the title preserves links. When an administrator creates a project, the panel generates its home page and category on first publication. The template can ask for the QGIS version, plugins, inputs, and workflow steps. Link QGIS projects, layers, and other large files from locations authorized by Flight7. [Autogenerated sidebars](https://docusaurus.io/docs/sidebar/autogenerated) · [Document metadata](https://docusaurus.io/docs/api/plugins/@docusaurus/plugin-content-docs#markdown-front-matter) · [QGIS manual](https://docs.qgis.org/3.44/en/docs/user_manual/introduction/browser.html)
 
-### Contrato de contenido
+### Content contract
 
-La interfaz edita el cuerpo Markdown y gestiona por separado el encabezado YAML con campos como `title`, `description`, `slug` y `sidebar_position`. Al abrir una guía existente, el servidor conserva los campos ajenos al formulario y valida que el cuerpo pertenezca al conjunto de bloques que el editor puede recuperar sin pérdida. Si encuentra un bloque incompatible, muestra el motivo y mantiene la fuente original.
+The interface edits the Markdown body separately from YAML front matter fields such as `title`, `description`, `slug`, and `sidebar_position`. When loading an existing guide, the server retains fields outside the form and checks that the editor can round-trip the body without loss. If a guide contains an unsupported block, the panel shows the reason and retains the source.
 
-El formato administrado admite párrafos, encabezados, énfasis, listas, enlaces, tablas GFM, imágenes y una directiva de video con proveedor, identificador y título validados. La directiva se convierte en un reproductor mediante código del equipo de desarrollo. Antes de guardar o publicar, el servidor analiza el árbol sintáctico y acepta únicamente los nodos y valores previstos. El HTML libre, JSX y protocolos de enlace inseguros quedan fuera de ese contrato. [Markdown de Docusaurus](https://docusaurus.io/docs/markdown-features#mdx-vs-commonmark) · [Directivas de MDXEditor](https://mdxeditor.dev/editor/docs/custom-directive-editors) · [Plugins de Docusaurus](https://docusaurus.io/docs/markdown-features/plugins)
+The managed format supports paragraphs, headings, emphasis, lists, links, GFM tables, images, and a video directive with a validated provider, identifier, and title. The project's renderer converts the directive to a player. Before saving or publishing, the server parses the document and accepts only the supported nodes and values. Raw HTML, JSX, and unsafe link protocols are outside the contract. [Docusaurus Markdown](https://docusaurus.io/docs/markdown-features#mdx-vs-commonmark) · [MDXEditor directives](https://mdxeditor.dev/editor/docs/custom-directive-editors) · [Docusaurus plugins](https://docusaurus.io/docs/markdown-features/plugins)
 
-### Ciclo de publicación y recuperación
+### Publication and recovery lifecycle
 
-1. **Guardar.** El panel conserva el Markdown del borrador, su número de revisión y el identificador Git de la última versión conocida del documento. El servidor usa el número de revisión para detectar cambios desde otra pestaña y permitir recargar o recuperar el texto de la sesión.
-2. **Preparar.** Publicar congela la revisión elegida y crea una solicitud con identificador único. Un proceso separado del servidor HTTP, dentro del mismo paquete de la API, consume las solicitudes pendientes en PostgreSQL y puede retomarlas tras un reinicio. El publicador serializa las promociones del sitio y verifica si el documento cambió en Git desde que se abrió el borrador. Si cambió, mantiene el borrador e indica que se debe reconciliar el contenido.
-3. **Validar.** El backend escribe el Markdown, los metadatos y las imágenes referenciadas en un único commit de una rama asociada a la solicitud. Abre un pull request y espera la compilación y las comprobaciones de enlaces y rutas. El proceso integra esa revisión automáticamente al pasar los controles, según las reglas de Flight7. Las credenciales de despliegue viven en el entorno de producción.
-4. **Desplegar.** La automatización compila la revisión integrada, promueve el artefacto como unidad y verifica la URL y los recursos de la guía. El estado **Publicado** requiere una promoción confirmada de esa revisión. La solicitud registra el commit y el despliegue. Cambios guardados después de pulsar **Publicar** siguen como borrador.
-5. **Recuperar.** Si falla la compilación, se conserva el borrador. Si falla la verificación tras una promoción, se restaura el artefacto anterior. Al reintentar tras un corte, el trabajo busca primero su rama, pull request y despliegue para continuar desde el último estado confirmado. Una reversión editorial recupera la última versión útil mediante un nuevo commit auditable.
+1. **Save.** The panel stores the draft Markdown, revision number, and Git identifier of the last known document version. The server uses the revision number to detect edits from another tab and lets the author reload or recover the working text.
+2. **Prepare.** Publishing freezes the selected revision and creates a request with a unique ID. A worker in the API package runs separately from the HTTP server, reads requests from PostgreSQL, and resumes them after a restart. It serializes promotions and checks whether the Git document has changed since the draft was opened. If it has, the worker keeps the draft and asks the author to reconcile the content.
+3. **Validate.** The backend writes the Markdown, metadata, and referenced images in a single commit on the request's branch. It opens a pull request and waits for the build, link, and route checks. It merges the revision after the checks pass under Flight7's repository rules. Deployment credentials live in the production environment.
+4. **Deploy.** Automation builds the merged revision, promotes the artifact as a unit, and verifies the guide URL and assets. **Published** requires a confirmed promotion. The request records the commit and deployment. Edits saved after pressing **Publish** remain in the draft.
+5. **Recover.** A failed build preserves the draft. Failed verification after promotion restores the previous artifact. After interruption, a retry locates its branch, pull request, and deployment before proceeding from the last confirmed state. An editorial rollback restores the last usable version through a new auditable commit.
 
-## Fase 0 · Decisiones y prueba de viabilidad
+## Phase 0 · Decisions and feasibility test
 
-Esta fase comprueba que el equipo pueda editar una guía representativa y que el portal pueda protegerla de extremo a extremo.
+Verify that the team can edit a representative guide and the portal can protect it end to end.
 
-- **Trabajo.** Configurar el acceso local por correo, iniciar Git y confirmar audiencia y proveedor de video. Para producción, verificar la versión de Ubuntu, el dominio y DNS, el proxy existente y el acceso de despliegue al VPS. Pedir una guía piloto apta para pruebas con una tabla, una captura y un video. Probar `markdown.format: 'detect'` y la edición visual en cliente.
-- **Referencias.** Usar la configuración Markdown y los ejemplos de integración en React, tablas y directivas. [Docusaurus](https://docusaurus.io/docs/markdown-features#mdx-vs-commonmark) · [Integración del editor](https://mdxeditor.dev/editor/docs/getting-started#basic-usage) · [Tablas](https://mdxeditor.dev/editor/docs/tables) · [Directivas](https://mdxeditor.dev/editor/docs/custom-directive-editors)
-- **Cierre.** Aprobar las decisiones de acceso e infraestructura. Abrir, editar, guardar, reabrir y compilar la guía de prueba conservando su jerarquía, enlaces, tabla, pie o texto alternativo de la captura y referencia de video. Verificar la reproducción desde una cuenta lectora de prueba.
+- **Work.** Set up local email sign-in, initialize Git, and confirm the audience and video provider. For production, verify Ubuntu, the domain and DNS, the existing proxy, and VPS deployment access. Ask for a pilot guide with a table, screenshot, and video. Try `markdown.format: 'detect'` and client-side visual editing.
+- **References.** Use the Markdown configuration and the React integration, table, and directive examples. [Docusaurus](https://docusaurus.io/docs/markdown-features#mdx-vs-commonmark) · [Editor integration](https://mdxeditor.dev/editor/docs/getting-started#basic-usage) · [Tables](https://mdxeditor.dev/editor/docs/tables) · [Directives](https://mdxeditor.dev/editor/docs/custom-directive-editors)
+- **Acceptance.** Approve the infrastructure and access decisions. Open, edit, save, reopen, and build the test guide, preserving its hierarchy, links, table, screenshot caption or alt text, and video reference. Check playback with a test reader account.
 
-## Fase 1 · Estructura de archivos y base del portal
+## Phase 1 · Repository layout and portal foundation
 
-Esta fase organiza las tres aplicaciones y entrega una biblioteca navegable para que el equipo valide cómo encontrará sus guías.
+Organize the three applications and deliver a browsable library so the team can validate how readers find guides.
 
-- **Trabajo.** Ejecutar el [plan de estructura de archivos](02-estructura-de-archivos.md) para iniciar el monorepo TypeScript con npm workspaces y un lockfile, el panel React con Vite, la API Express y Docusaurus. Configurar la navegación autogenerada, rutas estables y una guía de ejemplo en español con datos de prueba.
-- **Referencias.** Seguir el ejemplo `{ type: 'autogenerated', dirName: '.' }`. Configurar `onBrokenLinks`, `markdown.hooks.onBrokenMarkdownLinks` y rutas duplicadas según la versión fijada. Las imágenes versionadas se enlazan de forma relativa al documento. [Navegación](https://docusaurus.io/docs/sidebar/autogenerated) · [Configuración](https://docusaurus.io/docs/api/docusaurus-config) · [Imágenes y enlaces a archivos](https://docusaurus.io/docs/markdown-features/assets)
-- **Cierre.** Compilar las tres aplicaciones desde una instalación limpia. Abrir el portal y una guía por navegación y URL directa. Confirmar que el panel y la API funcionan desde sus rutas y que una referencia local rota o un enlace interno roto bloquea la entrega.
+- **Work.** Follow the [repository layout plan](02-estructura-de-archivos.md) to initialize the TypeScript monorepo with npm workspaces and a lockfile, the React and Vite panel, the Express API, and Docusaurus. Configure autogenerated navigation, stable routes, and an English guide with sample data.
+- **References.** Follow the `{ type: 'autogenerated', dirName: '.' }` example. Configure `onBrokenLinks`, `markdown.hooks.onBrokenMarkdownLinks`, and duplicate route handling for the pinned version. Link versioned images relative to their document. [Navigation](https://docusaurus.io/docs/sidebar/autogenerated) · [Configuration](https://docusaurus.io/docs/api/docusaurus-config) · [Images and file links](https://docusaurus.io/docs/markdown-features/assets)
+- **Acceptance.** Build all three applications from a clean installation. Open the portal and a guide through navigation and a direct URL. Confirm that the panel and API work at their assigned paths and that an invalid internal link or local asset reference blocks delivery.
 
-## Fase 2 · Acceso al portal y administración
+## Phase 2 · Portal access and administration
 
-Esta fase permite que la persona responsable entre al panel y gestione el acceso del equipo.
+Let the initial administrator sign in and manage the team's access.
 
-- **Trabajo.** Crear una cuenta administradora inicial a partir del entorno y guardar las contraseñas con hash y sal. Proteger las sesiones y comprobar el rol en cada operación. Añadir alta, activación y baja de cuentas desde el panel. Configurar la protección del sitio estático según la audiencia acordada. Proteger las escrituras frente a solicitudes de otros orígenes.
-- **Referencias.** Montar el módulo de identidad y aplicar middleware de sesión y autorización a los routers protegidos. [Middleware de Express](https://expressjs.com/en/guide/using-middleware/) · [Seguridad en producción](https://expressjs.com/en/advanced/best-practice-security.html)
-- **Cierre.** El administrador inicial entra, crea una cuenta lectora y la activa. Esa cuenta puede visitar el catálogo y recibe denegación en edición y publicación. Al desactivarla se revoca su sesión. Una sesión anónima carece de acceso a recursos internos aunque conozca sus URLs.
+- **Work.** Bootstrap the first account from the environment and store passwords with salts and hashes. Protect sessions and enforce roles on every operation. Let administrators create, activate, and disable accounts. Protect the static site according to the agreed audience. Enforce the portal origin for writes.
+- **References.** Mount the identity module and apply session and authorization middleware to protected routers. [Express middleware](https://expressjs.com/en/guide/using-middleware/) · [Production security](https://expressjs.com/en/advanced/best-practice-security.html)
+- **Acceptance.** The administrator signs in, creates a reader account, and activates it. The reader can visit the catalog and is denied access to editing and publishing. Disabling the account revokes its session. Anonymous users cannot access internal resources by direct URL.
 
-## Fase 3 · Editor visual y borradores
+## Phase 3 · Visual editor and drafts
 
-Esta fase permite crear y editar guías con controles de escritura familiares y recuperar el trabajo al volver al portal.
+Let authors create and edit guides with familiar controls and resume their work later.
 
-- **Trabajo.** Implementar el listado de proyectos, creación de proyecto y guía, y edición de guías existentes. Añadir barra de herramientas en español, metadatos, autosave persistente y vista previa privada. Usar el mismo contrato de contenido para validar el borrador y preparar la salida de Docusaurus. Avisar si una modificación local todavía está pendiente de guardarse.
-- **Referencias.** Cargar MDXEditor y sus plugins en cliente. Usar `onChange` para capturar el texto y el método `setMarkdown()` cuando se cambia de documento. Activar plugins de encabezados, listas, enlaces y tablas. [Integración y API básica](https://mdxeditor.dev/editor/docs/getting-started#basic-usage) · [Tablas](https://mdxeditor.dev/editor/docs/tables)
-- **Cierre.** Crear un proyecto y una guía desde el formulario, aplicar formato y editar una tabla con teclado. Recargar y verificar texto y metadatos. Simular red interrumpida y edición en dos pestañas, comprobando que un borrador reciente queda recuperable.
+- **Work.** List projects, create projects and guides, and edit existing guides. Add an English toolbar, metadata controls, persistent autosave, and private previews. Use the same content contract to validate a draft and prepare the Docusaurus output. Indicate when local changes are still unsaved.
+- **References.** Load MDXEditor and its plugins in the browser. Use `onChange` to capture text and `setMarkdown()` when switching documents. Enable the heading, list, link, and table plugins. [Basic editor integration and API](https://mdxeditor.dev/editor/docs/getting-started#basic-usage) · [Tables](https://mdxeditor.dev/editor/docs/tables)
+- **Acceptance.** Create a project and guide through the form, apply formatting, and edit a table with the keyboard. Reload and verify content and metadata. Simulate a network interruption and edits in two tabs, and verify that recent draft changes can be recovered.
 
-## Fase 4 · Capturas y videos
+## Phase 4 · Screenshots and videos
 
-Esta fase permite ilustrar un procedimiento de QGIS con capturas visibles y un video reproducible.
+Let authors illustrate a QGIS procedure with screenshots and a playable video.
 
-- **Trabajo.** Integrar carga de imágenes por selección, pegado y arrastre. Requerir texto alternativo y validar formato real, tamaño y dimensiones. Guardar imágenes de borrador con un ID estable y servirlas tras comprobar la sesión; el publicador las convierte en referencias relativas a los archivos versionados. Mantener el formato de imagen Markdown y limitar controles que generen HTML. Para video, ofrecer un diálogo con enlace y título que genere la directiva validada, con reproductor y enlace alternativo. Acordar disponibilidad de subtítulos con la persona responsable del contenido.
-- **Referencias.** Conectar `imagePlugin({ imageUploadHandler })` con la carga autenticada. Usar `directivesPlugin` y el ejemplo de inserción de directivas desde la barra. Configurar el plugin de Docusaurus mediante `remarkPlugins`. [Imágenes en MDXEditor](https://mdxeditor.dev/editor/docs/images) · [Botón de directiva](https://mdxeditor.dev/editor/docs/custom-directive-editors#adding-custom-directive-buttons-to-the-toolbar) · [Plugins de Docusaurus](https://docusaurus.io/docs/markdown-features/plugins)
-- **Cierre.** Una captura y un video sobreviven a la reapertura del borrador y aparecen en la vista previa y el sitio de prueba. Una sesión lectora carece de acceso a una captura inédita. Los archivos inválidos y los proveedores de video fuera de la lista tienen mensajes claros.
+- **Work.** Support image selection, paste, and drag-and-drop. Require alt text and check the actual format, size, and dimensions. Save draft images with stable IDs and serve them after session verification. The publisher converts their paths to relative references to versioned files. Keep Markdown image syntax and restrict controls that emit HTML. For video, provide a URL and title dialog that generates a validated directive with a player and fallback link. Agree on caption availability with the content owner.
+- **References.** Connect `imagePlugin({ imageUploadHandler })` to authenticated uploads. Use `directivesPlugin` and the toolbar directive example. Register the Docusaurus plugin in `remarkPlugins`. [MDXEditor images](https://mdxeditor.dev/editor/docs/images) · [Directive button](https://mdxeditor.dev/editor/docs/custom-directive-editors#adding-custom-directive-buttons-to-the-toolbar) · [Docusaurus plugins](https://docusaurus.io/docs/markdown-features/plugins)
+- **Acceptance.** A screenshot and video survive reopening a draft and appear in the preview and test site. Reader sessions cannot access unpublished screenshots. Invalid files and unsupported providers produce clear errors.
 
-## Fase 5 · Publicación, historial y recuperación
+## Phase 5 · Publishing, history, and recovery
 
-Esta fase permite publicar desde el panel y comprobar qué versión está viendo el equipo.
+Let administrators publish from the panel and see which revision readers are viewing.
 
-- **Trabajo.** Implementar el flujo de publicación con una GitHub App instalada en el repositorio de documentación. Validar rutas y archivos en el backend. Crear el commit de la solicitud con `expectedHeadOid` y usar el pull request para ejecutar los controles. Registrar usuario, revisión de borrador, commit, despliegue y resultado. Exponer estados y reintentos en el panel y verificar la disponibilidad de un artefacto anterior para recuperación.
-- **Referencias.** Usar token de instalación desde servidor, `POST /repos/{owner}/{repo}/git/refs`, `createCommitOnBranch` y `POST /repos/{owner}/{repo}/pulls`. Si el alojamiento informa el despliegue a GitHub, consultar el estado asociado a la revisión integrada. [Token de instalación](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app) · [Crear rama](https://docs.github.com/en/rest/git/refs#create-a-reference) · [Commit por lote](https://docs.github.com/en/graphql/reference/commits#createcommitonbranch) · [Crear pull request](https://docs.github.com/en/rest/pulls/pulls#create-a-pull-request) · [Estados de despliegue](https://docs.github.com/en/rest/deployments/statuses#list-deployment-statuses)
-- **Cierre.** Publicar y actualizar la guía piloto desde el panel. Forzar una compilación fallida, un intento repetido y una interrupción de despliegue. Verificar en un entorno de prueba que reproduce el reparto de rutas del VPS que cada solicitud se recupera sin duplicados, que el lector recibe un sitio completo y que se puede restaurar una publicación anterior.
+- **Work.** Implement publishing with a GitHub App installed on the documentation repository. Validate paths and files in the backend. Commit using `expectedHeadOid` and use a pull request for checks. Record the author, draft revision, commit, deployment, and result. Show state and retry options in the panel. Verify the previous artifact is available for recovery.
+- **References.** Use a server-side installation token, `POST /repos/{owner}/{repo}/git/refs`, `createCommitOnBranch`, and `POST /repos/{owner}/{repo}/pulls`. If the host reports deployments to GitHub, query the status associated with the merged revision. [Installation token](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app) · [Create a branch](https://docs.github.com/en/rest/git/refs#create-a-reference) · [Create a commit](https://docs.github.com/en/graphql/reference/commits#createcommitonbranch) · [Create a pull request](https://docs.github.com/en/rest/pulls/pulls#create-a-pull-request) · [Deployment statuses](https://docs.github.com/en/rest/deployments/statuses#list-deployment-statuses)
+- **Acceptance.** Publish and update the pilot guide from the panel. Force a build failure, a repeat attempt, and a deployment interruption. In a test environment that matches VPS routing, check that requests resume without duplicates, readers get a complete site, and an earlier publication can be restored.
 
-## Fase 6 · Piloto con Flight7
+## Phase 6 · Flight7 pilot
 
-Esta fase comprueba con la persona encargada que el portal sirve para su trabajo cotidiano.
+Confirm with the documentation owner that the portal supports the team's daily work.
 
-- **Trabajo.** Pedir a la persona administradora que documente un procedimiento QGIS real sin asistencia técnica. Verificar lectura con una segunda cuenta. Revisar accesibilidad básica, respaldo de borradores y medios inéditos, recuperación del sitio y pasos de alta y baja de cuentas. Entregar una guía breve de uso y un procedimiento de soporte.
-- **Referencias.** Reutilizar los controles de las fases anteriores y los procedimientos de despliegue y recuperación del VPS.
-- **Cierre.** La persona crea y edita una página con subtítulos, listas, una tabla, una imagen y un video, guarda su avance, previsualiza y publica. La segunda cuenta encuentra la guía por el catálogo y abre su enlace directo. El equipo verifica el Markdown en Git, ensaya una restauración en pruebas y aprueba el lanzamiento.
+- **Work.** Ask the administrator to document a real QGIS procedure without technical help. Verify reading with a second account. Check basic accessibility, backup of drafts and unpublished media, site recovery, and account activation and deactivation. Provide a short user guide and support procedure.
+- **References.** Reuse the checks from earlier phases and the VPS deployment and recovery procedures.
+- **Acceptance.** The author creates and edits a page with headings, lists, a table, an image, and a video, then saves, previews, and publishes it. A second account finds the guide in the catalog and opens its direct URL. The team verifies the Markdown in Git, rehearses restoration in a test environment, and approves launch.
 
-### Alcance posterior al piloto
+### After the pilot
 
-Carga directa de MP4 y transcodificación, edición simultánea en tiempo real, mapas interactivos y permisos por proyecto se evaluarán con los casos de uso que surjan en Flight7.
+Evaluate direct MP4 uploads and transcoding, simultaneous editing, interactive maps, and project-level permissions as Flight7 identifies use cases.

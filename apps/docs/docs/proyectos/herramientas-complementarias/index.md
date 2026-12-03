@@ -1,18 +1,18 @@
 ---
-title: Herramientas complementarias
-description: Calculadoras web, listas de revisión y adaptación de qOLS a ArcGIS.
+title: Companion tools
+description: Web calculators, review checklists, and a version of qOLS for ArcGIS.
 slug: /herramientas-complementarias
 sidebar_position: 1
 ---
 
 ## PANS-OPS Calculator
 
-Aplicación web para cálculos PANS-OPS que normalmente se harían en una hoja de cálculo. Las herramientas con **Copy Results as Table** copian una tabla HTML y una versión de texto tabulado. Revisa las unidades que se muestran con los resultados al exportarlos. [Aplicación web](https://flyght7.com/webapp/Main.html) · [README del proyecto](https://github.com/andures/pansops-calculator#readme)
+This web application runs PANS-OPS calculations typically done in a spreadsheet. Tools with a **Copy Results as Table** button copy both an HTML table and a tab-separated text version. Check the units shown with the results before exporting. [Web application](https://flyght7.com/webapp/Main.html) · [Project README](https://github.com/andures/pansops-calculator#readme)
 
-## checklists
+## Checklists
 
-El repositorio reúne listas de verificación para revisar cartas aeronáuticas y documentación de diseño de procedimientos. Consulta su alcance y estado antes de elegir una lista para una revisión. [README de checklists](https://github.com/andures/checklists#readme)
+The repository contains checklists for reviewing aeronautical charts and procedure design documentation. Read the scope and status of a checklist before using it for a review. [Checklists README](https://github.com/andures/checklists#readme)
 
 ## arcgis_qOLS
 
-Proyecto web que traslada el flujo de superficies OLS de [qOLS](../qols/index.md) a ArcGIS Maps SDK. El plan `docs/PLAN.md` de la copia local describe entradas, alcance y componentes de la adaptación. [Repositorio arcgis_qOLS](https://github.com/andures/arcgis_qOLS)
+This web project adapts the [qOLS](../qols/index.md) obstacle limitation surface workflow to ArcGIS Maps SDK. The project's plan in `docs/PLAN.md` describes its inputs, scope, and components. [arcgis_qOLS repository](https://github.com/andures/arcgis_qOLS)

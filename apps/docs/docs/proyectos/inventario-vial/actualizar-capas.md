@@ -1,30 +1,30 @@
 ---
-title: Actualizar capas
-description: Procedimiento de ejemplo para editar atributos de tramos viales en QGIS.
+title: Update layers
+description: Example procedure for editing road segment attributes in QGIS.
 slug: /inventario-vial/actualizar-capas
 sidebar_position: 2
 ---
 
-Usa esta guía para corregir los atributos de un tramo en el proyecto de práctica. Este procedimiento parte de una capa de líneas editable.
+Use this guide to correct the attributes of a road segment in the practice project. Start with an editable line layer.
 
-## Preparar la edición
+## Prepare to edit
 
-- Abre el proyecto y selecciona la capa de tramos en el panel **Capas**.
-- Abre la tabla de atributos e identifica el tramo que vas a modificar.
+- Open the project and select the road segment layer in the **Layers** panel.
+- Open the attribute table and locate the segment you want to edit.
 
-## Actualizar el tramo
+## Update the segment
 
-1. Activa el modo de edición de la capa.
-2. Corrige las celdas del tramo en la tabla de atributos.
-3. Revisa la fila y guarda las ediciones desde la barra de la tabla.
-4. Desactiva el modo de edición y vuelve a seleccionar el tramo para comprobar el resultado.
+1. Enable editing for the layer.
+2. Correct the segment's cells in the attribute table.
+3. Review the row and save the edits from the table toolbar.
+4. Turn off editing and select the segment again to verify the result.
 
-## Campos de ejemplo
+## Example fields
 
-| Campo | Ejemplo | Qué comprobar |
+| Field | Example | What to check |
 | --- | --- | --- |
-| `id_tramo` | V-001 | Identificador único del tramo. |
-| `superficie` | Asfalto | Valor del catálogo de superficies. |
-| `fecha_revision` | 2026-11-30 | Fecha en la que se revisó el dato. |
+| `id_tramo` | V-001 | The segment has a unique identifier. |
+| `superficie` | Asphalt | The value belongs to the surface catalog. |
+| `fecha_revision` | 2026-11-30 | The date the data was reviewed. |
 
-[Volver a Inventario vial](./index.md)
+[Back to Road inventory](./index.md)

@@ -48,7 +48,7 @@ export class Publisher {
         if (job.status === "deploying") await this.verifyDeployment(db, job);
       } catch (error) {
         const status = error instanceof PublicationConflict ? "conflict" : "failed";
-        const message = error instanceof Error ? error.message.slice(0, 350) : "No se pudo completar la publicación.";
+        const message = error instanceof Error ? error.message.slice(0, 350) : "Could not complete publication.";
         await transaction(db, async () => {
           await db.query("UPDATE publications SET status = $2, error = $3, updated_at = now() WHERE id = $1", [
             job.id, status, message,
@@ -65,18 +65,18 @@ export class Publisher {
     const snapshot = job.snapshot;
     const expectedPath = `${docsRoot}/${snapshot.projectSlug}/${snapshot.slug}.md`;
     if (!validSlug.test(snapshot.projectSlug) || !validSlug.test(snapshot.slug) || snapshot.path !== expectedPath) {
-      throw new Error("La ruta editorial de la guía no es válida.");
+      throw new Error("The guide's publishing path is invalid.");
     }
     validateMarkdown(snapshot.markdown);
     const currentBase = await this.github.branchHead(this.config.branch);
-    if (!currentBase) throw new Error("No se encontró la rama principal configurada.");
+    if (!currentBase) throw new Error("The configured default branch does not exist.");
     const base = job.base_sha ?? currentBase;
     const baseBlob = await this.github.blobSha(snapshot.path, base);
     if (baseBlob !== snapshot.baseBlobSha) {
-      throw new PublicationConflict("La guía cambió en Git. Revisa los cambios antes de publicar una nueva revisión.");
+      throw new PublicationConflict("The guide changed in Git. Review those changes before publishing a new revision.");
     }
     if (snapshot.slug !== "index" && !await this.github.blobSha(`${docsRoot}/${snapshot.projectSlug}/index.md`, base)) {
-      throw new Error("Publica primero la portada del proyecto.");
+      throw new Error("Publish the project home page first.");
     }
     const additions = await this.prepareFiles(db, job, base);
     const changes: (FileAddition & { sha: string })[] = [];
@@ -84,7 +84,7 @@ export class Publisher {
       const sha = gitBlob(Buffer.from(item.contents, "base64"));
       if (await this.github.blobSha(item.path, base) !== sha) changes.push({ ...item, sha });
     }
-    if (!changes.length) throw new PublicationConflict("El contenido coincide con la versión de Git.");
+    if (!changes.length) throw new PublicationConflict("The content already matches the version in Git.");
     const blobSha = gitBlob(Buffer.from(additions[0].contents, "base64"));
 
     const branch = this.branch(job);
@@ -101,16 +101,20 @@ export class Publisher {
       );
     } else {
       const recovered = await this.github.commit(head);
+      // Requests created before the English rollout can still resume their existing commits.
       if (recovered.parents.length !== 1 || recovered.parents[0].sha !== base
-          || recovered.commit.message !== `Publicar documentación de Flight7 (${job.id})`
+          || ![
+            `Publish Flight7 documentation (${job.id})`,
+            `Publicar documentación de Flight7 (${job.id})`,
+          ].includes(recovered.commit.message)
           || recovered.files.length !== changes.length
           || recovered.files.some((file) => !changes.some((item) => item.path === file.filename && item.sha === file.sha))) {
-        throw new PublicationConflict("La rama editorial cambió fuera del panel.");
+        throw new PublicationConflict("The publishing branch changed outside the administration panel.");
       }
     }
     const pull = await this.github.ensurePullRequest(branch, job.id);
     if (pull.head.sha !== head || pull.base.ref !== this.config.branch) {
-      throw new PublicationConflict("La solicitud de revisión ya no coincide con el borrador.");
+      throw new PublicationConflict("The pull request no longer matches the draft.");
     }
 
     await transaction(db, async () => {
@@ -123,22 +127,22 @@ export class Publisher {
   private async prepareFiles(db: PoolClient, job: PublicationRow, base: string): Promise<FileAddition[]> {
     const snapshot = job.snapshot;
     const ids = draftMediaIds(snapshot.markdown);
-    if (ids.length > 20) throw new Error("La guía admite hasta 20 capturas nuevas por publicación.");
+    if (ids.length > 20) throw new Error("Each publication supports up to 20 new screenshots per guide.");
     const { rows } = ids.length
       ? await db.query<{ id: string; data: Buffer; extension: string }>(
         "SELECT id, data, extension FROM media WHERE id = ANY($1::uuid[])", [ids],
       )
       : { rows: [] };
-    if (rows.length !== ids.length) throw new Error("Una captura del borrador ya no está disponible.");
+    if (rows.length !== ids.length) throw new Error("A screenshot in the draft is no longer available.");
 
     let totalSize = 0;
     const paths = new Map<string, string>();
     for (const item of rows) {
-      if (!/^(png|jpe?g|webp)$/.test(item.extension)) throw new Error("El formato de una captura no está permitido.");
+      if (!/^(png|jpe?g|webp)$/.test(item.extension)) throw new Error("A screenshot uses an unsupported format.");
       totalSize += item.data.byteLength;
       paths.set(item.id, `./media/${item.id}.${item.extension}`);
     }
-    if (totalSize > 20 * 1024 * 1024) throw new Error("Las capturas de la publicación superan 20 MB.");
+    if (totalSize > 20 * 1024 * 1024) throw new Error("The publication's screenshots exceed 20 MB.");
 
     const category = `${docsRoot}/${snapshot.projectSlug}`;
     const frontMatter: Record<string, unknown> = {
@@ -165,25 +169,25 @@ export class Publisher {
     const pull = await this.github.pullRequest(job.pull_number!);
     const head = job.head_sha!;
     if (pull.head.sha !== head || pull.base.ref !== this.config.branch) {
-      throw new PublicationConflict("La solicitud de revisión cambió fuera del panel.");
+      throw new PublicationConflict("The pull request changed outside the administration panel.");
     }
     if (pull.state === "closed" && !pull.merged) {
-      throw new PublicationConflict("La solicitud se cerró en GitHub sin publicar.");
+      throw new PublicationConflict("The pull request was closed in GitHub without publishing.");
     }
     const run = await this.github.latestWorkflow("ci.yml", head, this.branch(job), "pull_request");
-    if (!await this.ready(db, job, run, "La compilación o la comprobación de enlaces falló en GitHub.")) return;
+    if (!await this.ready(db, job, run, "GitHub reported a build or link check failure.")) return;
 
     let merged = pull.merge_commit_sha;
     if (!pull.merged) {
       // Configure branch protection to require CI, require base to be up to date and prevent app bypass.
       const latestBase = await this.github.branchHead(this.config.branch);
       if (latestBase !== job.base_sha) {
-        throw new PublicationConflict("La rama principal avanzó durante la revisión. Guarda y publica una nueva revisión.");
+        throw new PublicationConflict("The default branch advanced during review. Save and publish a new revision.");
       }
       merged = await this.github.merge(pull.number, head);
     }
     if (!merged || await this.github.blobSha(job.snapshot.path, merged) !== job.blob_sha) {
-      throw new PublicationConflict("GitHub integró una revisión diferente a la guía solicitada.");
+      throw new PublicationConflict("GitHub merged a revision that does not match the requested guide.");
     }
 
     await transaction(db, async () => {
@@ -197,24 +201,24 @@ export class Publisher {
   private async verifyDeployment(db: PoolClient, job: PublicationRow) {
     const sha = job.commit_sha!;
     if (job.retry_run && await this.github.branchHead(this.config.branch) !== sha) {
-      throw new PublicationConflict("Hay una revisión más reciente en Git. Publica la versión actual de la guía.");
+      throw new PublicationConflict("Git has a newer revision. Publish the current guide.");
     }
     const run = await this.github.latestWorkflow("deploy-docs.yml", sha, this.config.branch, "push");
-    if (!await this.ready(db, job, run, "El VPS no pudo activar y verificar esta revisión.")) return;
+    if (!await this.ready(db, job, run, "The VPS could not activate and verify this revision.")) return;
 
     const headers = { "Cache-Control": "no-cache" };
     const marker = await fetch(`${this.verifyOrigin}/flight7-revision`, {
       headers, redirect: "error", signal: AbortSignal.timeout(5_000),
     });
     if (!marker.ok || (await marker.text()).trim() !== sha) {
-      throw new PublicationConflict("El VPS sirve una revisión diferente a la solicitada.");
+      throw new PublicationConflict("The VPS is serving a different revision.");
     }
     const route = `/proyectos/${job.snapshot.projectSlug}/${job.snapshot.slug === "index" ? "" : `${job.snapshot.slug}/`}`;
     const page = await fetch(`${this.verifyOrigin}${route}`, {
       method: "HEAD", headers, redirect: "error", signal: AbortSignal.timeout(5_000),
     });
     if (!page.ok || !page.headers.get("content-type")?.startsWith("text/html")) {
-      throw new Error("La URL de la guía no respondió en el VPS.");
+      throw new Error("The guide URL did not respond on the VPS.");
     }
     const url = new URL(route, this.config.publicOrigin).href;
 
@@ -233,7 +237,7 @@ export class Publisher {
   private async ready(db: PoolClient, job: PublicationRow, run: WorkflowRun | null, failure: string) {
     if (!run || run.status !== "completed" || (job.run_attempt && run.run_attempt < job.run_attempt)) {
       if (Date.now() - job.updated_at.valueOf() > pollLimit) {
-        throw new Error("GitHub no confirmó el resultado de la comprobación a tiempo.");
+        throw new Error("GitHub did not confirm the check result in time.");
       }
       return false;
     }

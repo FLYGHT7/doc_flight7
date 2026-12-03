@@ -13,7 +13,7 @@ try {
       decodeURIComponent(url.password) !== process.env.FLIGHT7_LOCAL_DB_PASSWORD ||
       url.search || url.hash) throw new Error();
 } catch {
-  console.error("Configura DATABASE_URL para que coincida con FLIGHT7_LOCAL_DB_PORT y FLIGHT7_LOCAL_DB_PASSWORD.");
+  console.error("Set DATABASE_URL to match FLIGHT7_LOCAL_DB_PORT and FLIGHT7_LOCAL_DB_PASSWORD.");
   process.exitCode = 1;
 }
 NODE

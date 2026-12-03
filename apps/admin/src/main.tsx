@@ -6,7 +6,7 @@ import "./styles.css";
 const root = document.getElementById("root");
 
 if (!root) {
-  throw new Error("No se encontró el punto de entrada del panel.");
+  throw new Error("Could not find the administration panel entry point.");
 }
 
 createRoot(root).render(

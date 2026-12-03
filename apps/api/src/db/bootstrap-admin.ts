@@ -3,7 +3,7 @@ import { acceptablePassword, passwordHash } from "../modules/auth/password.ts";
 import { nameForAccount, normalizeEmail } from "../modules/auth/users.ts";
 
 const connection = process.env.DATABASE_URL;
-if (!connection) throw new Error("DATABASE_URL es obligatorio para inicializar la cuenta.");
+if (!connection) throw new Error("DATABASE_URL is required to initialize the account.");
 
 const pool = createPool(connection);
 try {
@@ -13,19 +13,19 @@ try {
     const email = normalizeEmail(process.env.ADMIN_EMAIL);
     const password = process.env.ADMIN_PASSWORD;
     if (!email) {
-      throw new Error("Configura un correo electrónico válido en ADMIN_EMAIL de apps/api/.env.");
+      throw new Error("Set ADMIN_EMAIL to a valid email address.");
     }
     if (!acceptablePassword(password)) {
-      throw new Error("Configura ADMIN_PASSWORD en apps/api/.env con al menos 12 caracteres y hasta 512 bytes.");
+      throw new Error("Set ADMIN_PASSWORD to at least 12 characters and no more than 512 bytes.");
     }
-    const name = nameForAccount(process.env.ADMIN_NAME ?? "Administración de Flight7");
+    const name = nameForAccount(process.env.ADMIN_NAME ?? "Flight7 Administration");
     await db.query(
       "INSERT INTO app_users (email, name, password_hash, role, active) VALUES ($1, $2, $3, 'admin', true)",
       [email, name, await passwordHash(password)],
     );
     return true;
   });
-  console.log(created ? "Cuenta administradora inicial creada." : "La cuenta inicial ya está configurada.");
+  console.log(created ? "Initial administrator account created." : "The initial account is already configured.");
 } finally {
   await pool.end();
 }

@@ -6,7 +6,7 @@ import type { DocumentRow, Project } from "../modules/documents/editorial.ts";
 import { createPool, inTransaction } from "./pool.ts";
 
 const connection = process.env.DATABASE_URL;
-if (!connection) throw new Error("DATABASE_URL es obligatorio para importar las guías.");
+if (!connection) throw new Error("DATABASE_URL is required to import the guides.");
 
 const directory = new URL(`${docsPath}/`, sourceRoot);
 const pool = createPool(connection);
@@ -57,7 +57,7 @@ try {
       }
     });
   }
-  console.log("Guías iniciales importadas.");
+  console.log("Initial guides imported.");
 } finally {
   await pool.end();
 }

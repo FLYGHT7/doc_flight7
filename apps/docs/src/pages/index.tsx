@@ -8,20 +8,20 @@ export default function Catalog() {
 
   return (
     <Layout
-      title="Documentación de proyectos QGIS"
-      description="Catálogo de guías y procedimientos de QGIS de Flight7"
+      title="QGIS project documentation"
+      description="Flight7 catalog of QGIS guides and procedures"
     >
       <main className="catalog">
         <header className="catalog__intro">
           <div className="catalog__container catalog__intro-content">
-            <h1>Guías de proyectos QGIS</h1>
-            <p>Documentación de las herramientas aeronáuticas de código abierto de Flight7. Consulta guías de cartografía, superficies de obstáculos y diseño de procedimientos.</p>
+            <h1>QGIS project guides</h1>
+            <p>Documentation for Flight7’s open-source aviation tools. Browse guides on charting, obstacle limitation surfaces, and procedure design.</p>
           </div>
         </header>
         <section className="catalog__container catalog__projects" aria-labelledby="catalog-projects">
-          <h2 id="catalog-projects">Proyectos</h2>
+          <h2 id="catalog-projects">Projects</h2>
           {projects.length === 0 ? (
-            <p className="catalog__project-summary">Todavía no hay guías en el catálogo.</p>
+            <p className="catalog__project-summary">There are no guides in the catalog yet.</p>
           ) : (
             <ul className="catalog__list">
               {projects.map((project) => (

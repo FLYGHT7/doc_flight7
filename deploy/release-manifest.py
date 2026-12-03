@@ -23,6 +23,6 @@ if diff.returncode == 0:
 
 for route in routes:
     if not (output / route.lstrip("/") / "index.html").is_file():
-        raise SystemExit(f"No se compiló la ruta {route}")
+        raise SystemExit(f"The build did not generate route {route}")
 
 (output / "flight7-routes.json").write_text(json.dumps(sorted(routes)), encoding="utf-8")

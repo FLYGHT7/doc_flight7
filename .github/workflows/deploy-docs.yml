@@ -1,4 +1,4 @@
-name: Publicar portal de lectura
+name: Deploy documentation portal
 
 on:
   push:
@@ -33,15 +33,15 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Compilar la documentación
+      - name: Build documentation
         run: npm run build --workspace apps/docs
         env:
           DOCS_SITE_URL: ${{ vars.DOCS_SITE_URL }}
-      - name: Identificar revisión y páginas afectadas
+      - name: Identify the revision and affected pages
         run: |
           printf '%s\n' "$GITHUB_SHA" > apps/docs/build/flight7-revision
           python3 deploy/release-manifest.py apps/docs/build
-      - name: Activar los artefactos en el VPS
+      - name: Activate artifacts on the VPS
         env:
           GH_TOKEN: ${{ github.token }}
           VPS_HOST: ${{ vars.DOCS_VPS_HOST }}
@@ -50,11 +50,11 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$VPS_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
-          : "${SSH_KEY:?Falta la llave de despliegue}"
-          : "${SSH_KNOWN_HOSTS:?Falta la clave pública del VPS}"
+          : "${SSH_KEY:?Missing deployment key}"
+          : "${SSH_KNOWN_HOSTS:?Missing VPS host key}"
           current_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           if [[ "$current_sha" != "$GITHUB_SHA" ]]; then
-            printf 'Hay una revisión más reciente en main.\n' >&2
+            printf 'A newer revision is available on main.\n' >&2
             exit 1
           fi
           ssh_dir=$(mktemp -d)

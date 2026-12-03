@@ -4,7 +4,7 @@ import type { Pool, PoolClient } from "pg";
 export function createPool(connectionString: string): Pool {
   const pool = new pg.Pool({ connectionString, connectionTimeoutMillis: 5_000 });
   pool.on("error", (error) => {
-    console.error("Conexión PostgreSQL inactiva interrumpida", error.message);
+    console.error("Idle PostgreSQL connection interrupted", error.message);
   });
   return pool;
 }
@@ -21,7 +21,7 @@ export async function inTransaction<T>(pool: Pool, work: (client: PoolClient) =>
     try {
       await client.query("ROLLBACK");
     } catch (rollbackError) {
-      releaseError = rollbackError instanceof Error ? rollbackError : new Error("Falló ROLLBACK");
+      releaseError = rollbackError instanceof Error ? rollbackError : new Error("ROLLBACK failed");
     }
     throw error;
   } finally {

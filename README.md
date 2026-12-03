@@ -1,35 +1,35 @@
-# Flight7 · Documentación de proyectos QGIS
+# Flight7 · QGIS project documentation
 
-Portal de documentación para el equipo de Flight7. Docusaurus presenta los manuales de cada proyecto QGIS. La persona administradora usa el panel para gestionar cuentas, crear y editar guías y publicar versiones. Cada guía publicada se guarda como un archivo Markdown (`.md`) con historial en Git.
+Flight7's documentation portal presents the guides for each QGIS project in Docusaurus. Administrators use the panel to manage accounts, edit guides, and publish new versions. Published guides are stored as Markdown files (`.md`) with history in Git.
 
-El monorepo reúne Docusaurus en `apps/docs`, el panel React con Vite en `apps/admin` y el servidor Express en `apps/api`. PostgreSQL guarda las cuentas, sesiones, borradores, capturas privadas y solicitudes de publicación.
+The monorepo contains Docusaurus in `apps/docs`, a React and Vite administration panel in `apps/admin`, and an Express server in `apps/api`. PostgreSQL stores accounts, sessions, drafts, private screenshots, and publication requests.
 
-En desarrollo, los servicios corren en el equipo local. Cuando Flight7 tenga el VPS Ubuntu, ese servidor alojará también PostgreSQL. La [guía del VPS](deploy/README.md) cubre el dominio, Nginx, systemd y la publicación automatizada.
+During development, the services run locally. In production, the Flight7 Ubuntu VPS also hosts PostgreSQL. The [VPS guide](deploy/README.md) covers the domain, Nginx, systemd, and automated deployment.
 
-## Desarrollo local
+## Local development
 
-Usa Node.js 26 LTS, npm, PostgreSQL e ImageMagick con soporte WebP. Desde la raíz, instala las dependencias y prepara el archivo de entorno de la API.
+Use Node.js 26 LTS, npm, PostgreSQL, and ImageMagick with WebP support. From the repository root, install dependencies and prepare the API environment file.
 
 ```bash
 npm ci
 cp -n apps/api/.env.example apps/api/.env
 ```
 
-Configura `DATABASE_URL`, `ADMIN_EMAIL` y `ADMIN_PASSWORD` en `apps/api/.env`. Elige una contraseña de al menos 12 caracteres y hasta 512 bytes. Puedes usar `ADMIN_NAME` para personalizar el nombre visible.
+Set `DATABASE_URL`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `apps/api/.env`. Choose a password of at least 12 characters and no more than 512 bytes. Use `ADMIN_NAME` to customize the display name.
 
-### Arranque completo con Docker Compose
+### Start all services with Docker Compose
 
-El proyecto incluye PostgreSQL 17 en un volumen local y lo publica en `127.0.0.1:55432`. Asigna una contraseña local a `FLIGHT7_LOCAL_DB_PASSWORD` y usa esa misma contraseña en `DATABASE_URL` con el formato `postgresql://flight7:CONTRASEÑA@127.0.0.1:55432/flight7`. Si necesitas otro puerto, cambia `FLIGHT7_LOCAL_DB_PORT` y actualiza el puerto en `DATABASE_URL`. Con Docker en marcha, ejecuta lo siguiente. [Imagen oficial de PostgreSQL](https://hub.docker.com/_/postgres)
+The project runs PostgreSQL 17 in a local volume and exposes it on `127.0.0.1:55432`. Set `FLIGHT7_LOCAL_DB_PASSWORD` to a local password and use it in `DATABASE_URL` in the format `postgresql://flight7:PASSWORD@127.0.0.1:55432/flight7`. To use a different port, update `FLIGHT7_LOCAL_DB_PORT` and the port in `DATABASE_URL`. With Docker running, start the stack. [Official PostgreSQL image](https://hub.docker.com/_/postgres)
 
 ```bash
 npm run dev:local
 ```
 
-El comando levanta PostgreSQL, aplica las migraciones, inicializa el administrador, importa la guía y arranca las tres aplicaciones. Abre `http://127.0.0.1:3000/` para consultar el portal y `http://127.0.0.1:3000/admin/ingresar` para entrar al panel. Al cerrar el comando, PostgreSQL sigue disponible y conserva los datos.
+The command starts PostgreSQL, runs migrations, initializes the administrator, imports the guides, and starts all three applications. Open `http://127.0.0.1:3000/` for the portal and `http://127.0.0.1:3000/admin/ingresar` to sign in. PostgreSQL stays running and retains its data after the command stops.
 
-### Arranque con un PostgreSQL existente
+### Start with an existing PostgreSQL instance
 
-Con `DATABASE_URL` apuntando a una instancia disponible, ejecuta las migraciones, crea la cuenta inicial e importa la guía.
+With `DATABASE_URL` pointing to an available instance, run migrations, create the initial account, and import the guides.
 
 ```bash
 npm run migrate -w apps/api
@@ -37,30 +37,30 @@ npm run bootstrap:admin -w apps/api
 npm run import:docs -w apps/api
 ```
 
-`bootstrap:admin` crea la cuenta una vez. Después puedes quitar `ADMIN_PASSWORD` del archivo de entorno. La contraseña se conserva en PostgreSQL como hash. Usa una cuenta PostgreSQL dedicada al proyecto.
+`bootstrap:admin` creates the account once. You can then remove `ADMIN_PASSWORD` from the environment file. The database stores only the password hash. Use a PostgreSQL account dedicated to the project.
 
-Arranca cada aplicación en una terminal.
+Start each application in its own terminal.
 
-| Comando | Dirección |
+| Command | URL |
 | --- | --- |
 | `npm run dev:docs` | `http://127.0.0.1:3000/` |
 | `npm run dev:admin` | `http://127.0.0.1:5173/admin/ingresar` |
 | `npm run dev:api` | `http://127.0.0.1:3001/api/health` |
 
-Con los servicios en marcha, también puedes abrir el login directamente en `http://127.0.0.1:3000/admin/ingresar` desde el puerto de documentación. El panel consulta la API por medio del proxy de Vite. Para cambiar el puerto de Express, define `PORT` en `apps/api/.env` y arranca Vite con `FLIGHT7_API_TARGET` apuntando al nuevo puerto.
+While the services are running, you can also sign in at `http://127.0.0.1:3000/admin/ingresar` on the documentation port. The panel reaches the API through the Vite proxy. To change the Express port, set `PORT` in `apps/api/.env` and start Vite with `FLIGHT7_API_TARGET` pointing to the new port.
 
-## Uso del panel
+## Use the administration panel
 
-1. Entra con la cuenta inicial. En **Usuarios**, crea una cuenta y actívala cuando deba tener acceso. El rol **Lector** permite consultar la documentación interna. El rol **Administrador** habilita edición, publicación y gestión de cuentas.
-2. En **Proyectos**, crea un proyecto o abre **Inventario vial**. Crea una guía o abre una que ya exista. Usa la barra del editor para añadir subtítulos, listas, tablas y capturas con texto alternativo. Para insertar un video, pega un enlace de YouTube o Vimeo que tu equipo pueda reproducir.
-3. Espera a que el panel confirme el guardado y abre la vista previa. Si otra persona guardó la misma guía, conserva tu texto de trabajo mientras revisas la revisión más reciente.
-4. Pulsa **Publicar** cuando el repositorio privado, la GitHub App y el VPS estén configurados. El panel mostrará el vínculo de lectura cuando el proceso confirme la versión activa en el VPS.
+1. Sign in with the initial account. Under **Accounts**, create an account and activate it when the user needs access. A **Reader** can view the documentation. An **Administrator** can edit, publish, and manage accounts.
+2. Under **Projects**, create a project or open **Road inventory**. Create a guide or open an existing one. Use the editor toolbar to add headings, lists, tables, and screenshots with alt text. To embed a video, paste a YouTube or Vimeo link your team can play.
+3. Wait for the panel to confirm the save, then open the preview. If someone else saved the same guide, keep your working text while you review the latest revision.
+4. Select **Publish** once the private publishing repository, GitHub App, and VPS are configured. The panel shows the reading link once the worker verifies the active version on the VPS.
 
-## Git y verificación
+## Git and verification
 
-La primera instalación puede trabajar con borradores sin un remoto. Para iniciar el historial local, ejecuta `git init -b main` desde la raíz si la carpeta aún carece de repositorio. La [guía del VPS](deploy/README.md#conexión-de-github-y-publicación) describe cómo conectar después un repositorio privado.
+The initial installation can work with drafts before a remote is configured. To initialize a history, run `git init -b main` from the root if the folder lacks a repository. The [VPS guide](deploy/README.md#github-actions-and-editorial-publishing) explains the GitHub integrations.
 
-Comprueba el contenido, los tipos, el proxy de desarrollo y las rutas de producción.
+Check content, types, the development proxy, and production routing.
 
 ```bash
 npm run test:content
@@ -71,9 +71,9 @@ npm run verify:dev
 npm run verify:build
 ```
 
-Durante el piloto, crea una cuenta lectora y comprueba su acceso a una guía y sus recursos. Desactívala y verifica que pierde la sesión. Publica una guía con una tabla, una captura y un video desde el panel, confirma el archivo Markdown en Git y practica la restauración en el entorno de pruebas.
+During the pilot, create a reader account and verify that it can open a guide and its assets. Disable it and check that its session is revoked. Publish a guide with a table, a screenshot, and a video from the panel. Confirm the Markdown file in Git and rehearse restoration in the test environment.
 
-## Planes
+## Plans
 
-- [Plan general de arquitectura e implementación](plans/01-portal-documentacion-qgis.md)
-- [Plan de estructura de archivos y arranque del monorepo](plans/02-estructura-de-archivos.md)
+- [Architecture and implementation plan](plans/01-portal-documentacion-qgis.md)
+- [Repository layout and monorepo setup plan](plans/02-estructura-de-archivos.md)

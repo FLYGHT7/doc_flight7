@@ -1,19 +1,19 @@
 ---
 title: tofpa
-description: Preparación de análisis del área de trayectoria de despegue con terreno en QGIS.
+description: Prepare a take-off flight path area analysis with terrain in QGIS.
 slug: /tofpa
 sidebar_position: 1
 ---
 
-tofpa es una herramienta en desarrollo para trabajar con áreas de trayectoria de despegue. El README describe la creación de un área recta y el análisis mediante un modelo de procesamiento de QGIS con datos de un modelo digital del terreno (DTM). [README de tofpa](https://github.com/andures/tofpa#readme)
+tofpa is a tool in development for working with take-off flight path areas. The README describes how to create a straight area and analyze it with a QGIS processing model using digital terrain model (DTM) data. [tofpa README](https://github.com/andures/tofpa#readme)
 
-## Datos y alcance del modelo
+## Model inputs and scope
 
-| Aspecto | Qué revisar |
+| Item | What to check |
 | --- | --- |
-| Geometría | El flujo descrito en el README parte de una trayectoria recta. |
-| Coordenadas | Usa un sistema proyectado en el proyecto de prueba. |
-| Terreno | Verifica la cobertura, resolución y fuente del DTM antes de analizar. |
-| Obstáculos levantados | La hoja de ruta contempla su incorporación al análisis. |
+| Geometry | The workflow in the README begins with a straight flight path. |
+| Coordinates | Use a projected coordinate system in the test project. |
+| Terrain | Verify the DTM's coverage, resolution, and source before running the analysis. |
+| Surveyed obstacles | The roadmap includes adding surveyed obstacles to the analysis. |
 
-El archivo [TOFPA_analysis.model3](https://github.com/andures/tofpa/blob/main/model/TOFPA_analysis.model3) contiene el modelo de procesamiento. Al registrar una prueba, conserva la versión del modelo, los datos de entrada y su extensión.
+The [TOFPA_analysis.model3](https://github.com/andures/tofpa/blob/main/model/TOFPA_analysis.model3) file contains the processing model. When recording a test, keep the model version, input data, and its extent.

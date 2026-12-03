@@ -5,13 +5,13 @@ export async function checkApiHealth(signal: AbortSignal): Promise<void> {
   });
 
   if (!response.ok) {
-    throw new Error(`La API respondió con HTTP ${response.status}.`);
+    throw new Error(`The API returned HTTP ${response.status}.`);
   }
 
   const data: unknown = await response.json();
 
   if (!data || typeof data !== "object" || !("status" in data) || data.status !== "ok") {
-    throw new Error("La API devolvió un estado inesperado.");
+    throw new Error("The API returned an unexpected status.");
   }
 }
 
@@ -38,8 +38,8 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
   if (!response.ok) {
     const error = await response.json().catch(() => null);
     const expired = response.status === 401 && error?.error !== "invalid_credentials";
-    const message = expired ? "Tu sesión terminó. Vuelve a iniciar sesión." :
-      typeof error?.message === "string" ? error.message : `La API respondió con HTTP ${response.status}.`;
+    const message = expired ? "Your session expired. Sign in again." :
+      typeof error?.message === "string" ? error.message : `The API returned HTTP ${response.status}.`;
     throw new ApiError(response.status, message);
   }
 
@@ -59,5 +59,5 @@ export function send<T>(path: string, method: "POST" | "PUT" | "PATCH", body?: u
 }
 
 export function errorMessage(error: unknown): string {
-  return error instanceof ApiError ? error.message : "No se pudo conectar con el portal. Vuelve a intentarlo.";
+  return error instanceof ApiError ? error.message : "Could not connect to the portal. Try again.";
 }

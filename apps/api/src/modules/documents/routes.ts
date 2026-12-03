@@ -10,8 +10,8 @@ import { asRecord, uuid } from "../../http/input.ts";
 import { checkMarkdown, documentDetail, documentUrl, editorialFields, saveRevision, sourceRoot } from "./editorial.ts";
 import type { DocumentRow } from "./editorial.ts";
 
-const documentMissing = () => new HttpError(404, "document_not_found", "No se encontró la guía.");
-const assetMissing = () => new HttpError(404, "asset_not_found", "No se encontró la captura publicada.");
+const documentMissing = () => new HttpError(404, "document_not_found", "Guide not found.");
+const assetMissing = () => new HttpError(404, "asset_not_found", "Published screenshot not found.");
 const localRaster = /^[a-z0-9_.-]+(?:\/[a-z0-9_.-]+)*\.(?:png|jpe?g|webp|gif|avif)$/i;
 
 function preview(document: DocumentRow, markdown: string): string {
@@ -37,11 +37,11 @@ export function createDocumentsRouter(pool: Pool) {
     const { title, description } = editorialFields(payload);
     const { revision, sidebarPosition } = payload;
     if (typeof revision !== "number" || !Number.isSafeInteger(revision) || revision <= 0) {
-      throw new HttpError(422, "invalid_revision", "La revisión del borrador es obligatoria.");
+      throw new HttpError(422, "invalid_revision", "The draft revision is required.");
     }
     if (typeof sidebarPosition !== "number" || !Number.isSafeInteger(sidebarPosition) ||
         sidebarPosition < 0 || sidebarPosition > 9999) {
-      throw new HttpError(422, "invalid_sidebar_position", "El orden debe ser un entero entre 0 y 9999.");
+      throw new HttpError(422, "invalid_sidebar_position", "The sidebar position must be an integer between 0 and 9999.");
     }
     const markdown = checkMarkdown(payload.markdown);
     const document = await inTransaction(pool, async (db) => {
@@ -53,7 +53,7 @@ export function createDocumentsRouter(pool: Pool) {
         // An acknowledged retry returns the same revision after a connection is interrupted.
         if (current.revision === revision + 1 && current.title === title && current.description === description &&
             current.sidebar_position === sidebarPosition && current.markdown === markdown) return current;
-        throw new HttpError(409, "revision_conflict", "La guía cambió en otra sesión. Recupera la última versión.");
+        throw new HttpError(409, "revision_conflict", "The guide changed in another session. Load the latest revision.");
       }
       if (current.title === title && current.description === description &&
           current.sidebar_position === sidebarPosition && current.markdown === markdown) return current;

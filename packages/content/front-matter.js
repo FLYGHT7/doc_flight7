@@ -15,10 +15,10 @@ export function parseDocument(source) {
   try {
     frontMatter = load(normalized.slice(4, start), { schema: JSON_SCHEMA }) ?? {};
   } catch (error) {
-    throw new ContentError("Los metadatos YAML del documento no se pueden leer.", { cause: error });
+    throw new ContentError("Could not read the document's YAML metadata.", { cause: error });
   }
   if (typeof frontMatter !== "object" || Array.isArray(frontMatter)) {
-    throw new ContentError("Los metadatos YAML deben ser un objeto.");
+    throw new ContentError("YAML metadata must be an object.");
   }
   return { frontMatter, markdown: normalized.slice(start + closing[0].length).replace(/^\n{1,2}/, "") };
 }

@@ -31,7 +31,7 @@ export default function projectCatalog(context: LoadContext): Plugin<CatalogItem
           url: `/proyectos/${slug}/`,
         });
       }
-      return items.sort((first, second) => first.title.localeCompare(second.title, 'es'));
+      return items.sort((first, second) => first.title.localeCompare(second.title, 'en'));
     },
     async contentLoaded({ content, actions }) {
       actions.setGlobalData({ projects: content ?? [] });

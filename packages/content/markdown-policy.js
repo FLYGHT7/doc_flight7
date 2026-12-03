@@ -38,21 +38,21 @@ function checkedImage(src) {
 
 export function parseMarkdown(markdown) {
   if (typeof markdown !== "string" || Buffer.byteLength(markdown) > 256 * 1024) {
-    throw new ContentError("La guía supera el límite de 256 KiB de Markdown.");
+    throw new ContentError("The guide exceeds the 256 KiB Markdown limit.");
   }
   const tree = parser.parse(markdown);
   visit(tree, (node) => {
     const line = node.position?.start.line;
     const fail = (message) => {
-      throw new ContentError(line ? `${message} Línea ${line}.` : message);
+      throw new ContentError(line ? `${message} Line ${line}.` : message);
     };
-    if (!allowed.has(node.type)) fail(`Bloque de Markdown no admitido (${node.type}).`);
-    if (node.type === "link" && !checkedLink(node.url)) fail("Enlace con un formato o protocolo no permitido.");
+    if (!allowed.has(node.type)) fail(`Unsupported Markdown block (${node.type}).`);
+    if (node.type === "link" && !checkedLink(node.url)) fail("This link uses an unsupported format or protocol.");
     if (node.type === "image" && (!checkedImage(node.url) || !node.alt?.trim())) {
-      fail("La imagen requiere texto alternativo y un archivo local o cargado en el editor.");
+      fail("Images require alt text and a local file or an upload from the editor.");
     }
     if (node.type === "leafDirective") {
-      if (node.name !== "video" || node.children.length) fail("El bloque de video no es válido.");
+      if (node.name !== "video" || node.children.length) fail("The video block is invalid.");
       validateVideo(node.attributes);
     }
   });
@@ -81,7 +81,7 @@ export function rewriteDraftImages(markdown, paths) {
     if (!match) return;
     const path = paths.get(match[1].toLowerCase());
     if (!path || !checkedImage(path) || mediaPattern.test(path)) {
-      throw new ContentError("Falta un destino para publicar una imagen del borrador.");
+      throw new ContentError("A draft image has no publishing destination.");
     }
     const { start, end } = node.position;
     const replacement = toMarkdown({ ...node, url: path }).trimEnd();

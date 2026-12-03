@@ -9,11 +9,11 @@ import { SignInLink, useSession } from "./session";
 import { useDocumentDraft } from "./use-document-draft";
 
 const saveLabels = {
-  saved: "Borrador guardado",
-  dirty: "Cambios pendientes",
-  saving: "Guardando…",
-  failed: "Guardado pendiente",
-  conflict: "Revisiones en conflicto",
+  saved: "Draft saved",
+  dirty: "Unsaved changes",
+  saving: "Saving…",
+  failed: "Save failed",
+  conflict: "Revision conflict",
 };
 
 export default function DocumentRoute() {
@@ -42,14 +42,14 @@ function DocumentLoader({ id, userId }: { id: string; userId: string }) {
     return <LoadError message={error} retry={() => { setError(""); setAttempt((value) => value + 1); }} />;
   }
 
-  if (!document) return <p role="status">Abriendo guía…</p>;
+  if (!document) return <p role="status">Opening guide…</p>;
   if (document.editable === false) {
     return (
       <>
-        <Link className="back-link" to={`/proyectos/${encodeURIComponent(document.projectId)}`}>Volver a las guías del proyecto</Link>
+        <Link className="back-link" to={`/proyectos/${encodeURIComponent(document.projectId)}`}>Back to project guides</Link>
         <h1>{document.title}</h1>
-        <p className="form-error" role="alert">{document.validationError ?? "Esta guía incluye formato incompatible con el editor."}</p>
-        <details className="inline-notice"><summary>Consultar Markdown guardado</summary><pre>{document.markdown}</pre></details>
+        <p className="form-error" role="alert">{document.validationError ?? "This guide contains formatting the editor does not support."}</p>
+        <details className="inline-notice"><summary>View saved Markdown</summary><pre>{document.markdown}</pre></details>
       </>
     );
   }
@@ -58,7 +58,7 @@ function DocumentLoader({ id, userId }: { id: string; userId: string }) {
 }
 
 const previewHead = `<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><title>Vista previa de la guía</title>
+<html lang="en"><head><meta charset="utf-8"><title>Guide preview</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; style-src 'unsafe-inline'">
 <style>
 body { color: #131416; font: 16px/1.6 system-ui, sans-serif; margin: 1.5rem; }
@@ -94,28 +94,28 @@ function DocumentPage({ document, userId }: { document: Document; userId: string
   }
 
   function reload() {
-    if (window.confirm("¿Quieres reemplazar el borrador de esta pestaña por la última revisión guardada?")) {
+    if (window.confirm("Replace this tab's draft with the latest saved revision?")) {
       setParseError("");
       void draft.resolveConflict(false);
     }
   }
 
   function retain() {
-    if (window.confirm("¿Quieres guardar los cambios de esta pestaña sobre la última revisión guardada?")) {
+    if (window.confirm("Save this tab's changes over the latest saved revision?")) {
       void draft.resolveConflict(true);
     }
   }
 
   return (
     <div className="document-page">
-      <Link className="back-link" to={`/proyectos/${encodeURIComponent(document.projectId)}`}>Volver a las guías del proyecto</Link>
+      <Link className="back-link" to={`/proyectos/${encodeURIComponent(document.projectId)}`}>Back to project guides</Link>
       <div className="page-heading document-heading">
         <div>
           <h1>{draft.saved.title}</h1>
           <p className="save-label" data-phase={draft.phase} role="status">{saveLabels[draft.phase]}</p>
         </div>
         <button className="button" type="button" disabled={previewBusy || Boolean(parseError)} onClick={() => void openPreview()}>
-          {previewBusy ? "Preparando vista previa…" : "Vista previa"}
+          {previewBusy ? "Preparing preview…" : "Preview"}
         </button>
       </div>
       {(draft.phase === "conflict" || draft.phase === "failed") && (
@@ -123,35 +123,35 @@ function DocumentPage({ document, userId }: { document: Document; userId: string
           <p>{draft.message}</p>
           <div className="button-row">
             {draft.phase === "conflict"
-              ? <><button className="button" type="button" onClick={reload}>Cargar versión del servidor</button>
-                <button className="button" type="button" onClick={retain}>Conservar mis cambios</button></>
-              : <button className="button" type="button" onClick={() => void draft.save()}>Reintentar guardado</button>}
-            {draft.message.startsWith("Tu sesión terminó") && <SignInLink documentId={document.id} />}
+              ? <><button className="button" type="button" onClick={reload}>Load server version</button>
+                <button className="button" type="button" onClick={retain}>Keep my changes</button></>
+              : <button className="button" type="button" onClick={() => void draft.save()}>Retry save</button>}
+            {draft.message.startsWith("Your session expired") && <SignInLink documentId={document.id} />}
           </div>
         </aside>
       )}
       <div className="document-layout">
         <div className="document-body">
           <div className="document-fields">
-            <label className="field">Título
+            <label className="field">Title
               <input value={draft.fields.title} maxLength={120} required onChange={(event) => draft.update({ title: event.target.value })} />
             </label>
-            <label className="field">Posición en el menú
+            <label className="field">Sidebar position
               <input type="number" min={0} max={9999} value={draft.fields.sidebarPosition} onChange={(event) => {
                 const position = event.target.valueAsNumber;
                 if (Number.isInteger(position) && position >= 0 && position <= 9999) draft.update({ sidebarPosition: position });
               }} />
             </label>
-            <label className="field description-field">Resumen
+            <label className="field description-field">Summary
               <textarea value={draft.fields.description} rows={2} maxLength={280} onChange={(event) => draft.update({ description: event.target.value })} />
             </label>
           </div>
           <section aria-labelledby="contenido-titulo">
-            <h2 id="contenido-titulo">Contenido</h2>
+            <h2 id="contenido-titulo">Content</h2>
             {parseError && (
               <div className="inline-notice" role="alert">
                 <p>{parseError}</p>
-                <details><summary>Consultar Markdown guardado</summary><pre>{draft.fields.markdown}</pre></details>
+                <details><summary>View saved Markdown</summary><pre>{draft.fields.markdown}</pre></details>
               </div>
             )}
             <MarkdownEditor
@@ -166,13 +166,13 @@ function DocumentPage({ document, userId }: { document: Document; userId: string
           {preview && (
             <section className="preview-panel" aria-labelledby="vista-previa-titulo">
               <div className="page-heading">
-                <h2 id="vista-previa-titulo">Vista previa privada</h2>
-                <button className="button" type="button" onClick={() => setPreview(undefined)}>Cerrar vista previa</button>
+                <h2 id="vista-previa-titulo">Private preview</h2>
+                <button className="button" type="button" onClick={() => setPreview(undefined)}>Close preview</button>
               </div>
-              {previewSource !== draft.fields.markdown && <p className="field-note">Actualiza la vista previa para ver los últimos cambios.</p>}
+              {previewSource !== draft.fields.markdown && <p className="field-note">Refresh the preview to see the latest changes.</p>}
               <iframe
                 className="preview-frame"
-                title="Vista previa privada de la guía"
+                title="Private guide preview"
                 sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"
                 srcDoc={preview}
               />

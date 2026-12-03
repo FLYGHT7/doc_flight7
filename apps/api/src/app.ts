@@ -44,7 +44,7 @@ export function createApp(portal?: { config: PortalConfig; pool: Pool }) {
       response.set("Cache-Control", "no-store").sendStatus(401);
     });
     api.use(["/auth", "/users", "/projects", "/documents", "/media", "/publications"], (_request, _response, next) => {
-      next(new HttpError(503, "portal_not_configured", "Falta configurar la identidad y el almacenamiento del portal."));
+      next(new HttpError(503, "portal_not_configured", "Configure authentication and storage for the portal."));
     });
   }
 

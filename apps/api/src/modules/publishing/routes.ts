@@ -24,7 +24,7 @@ export function createPublishingRouter(pool: Pool, requireAdmin: RequestHandler)
   router.get("/", async (req, res) => {
     const { documentId } = req.query;
     if (typeof documentId !== "string" || !uuid.test(documentId)) {
-      res.status(400).json({ error: "invalid_document", message: "Selecciona una guía válida." });
+      res.status(400).json({ error: "invalid_document", message: "Select a valid guide." });
       return;
     }
     const { rows } = await pool.query<PublicationRow>(
@@ -36,12 +36,12 @@ export function createPublishingRouter(pool: Pool, requireAdmin: RequestHandler)
 
   router.get("/:id", async (req, res) => {
     if (!uuid.test(req.params.id)) {
-      res.status(404).json({ error: "not_found", message: "No se encontró esta publicación." });
+      res.status(404).json({ error: "not_found", message: "Publication not found." });
       return;
     }
     const { rows: [job] } = await pool.query<PublicationRow>("SELECT * FROM publications WHERE id = $1", [req.params.id]);
     if (!job) {
-      res.status(404).json({ error: "not_found", message: "No se encontró esta publicación." });
+      res.status(404).json({ error: "not_found", message: "Publication not found." });
       return;
     }
     res.json({ publication: publicPublication(job) });
@@ -49,13 +49,13 @@ export function createPublishingRouter(pool: Pool, requireAdmin: RequestHandler)
 
   router.post("/", async (req, res) => {
     if (!publishingConfig(process.env)) {
-      res.status(503).json({ error: "publishing_unavailable", message: "La publicación aún no está configurada." });
+      res.status(503).json({ error: "publishing_unavailable", message: "Publishing is not configured yet." });
       return;
     }
     const { documentId, revision } = req.body ?? {};
     if (typeof documentId !== "string" || !uuid.test(documentId)
         || !Number.isInteger(revision) || revision < 1 || revision > 2147483647) {
-      res.status(400).json({ error: "invalid_revision", message: "Guarda una revisión válida antes de publicar." });
+      res.status(400).json({ error: "invalid_revision", message: "Save a valid revision before publishing." });
       return;
     }
 
@@ -82,26 +82,26 @@ export function createPublishingRouter(pool: Pool, requireAdmin: RequestHandler)
             WHERE d.id = $1 FOR UPDATE OF d`,
           [documentId],
         );
-        if (!document) throw new PublicationRequestError(404, "not_found", "No se encontró esta guía.");
+        if (!document) throw new PublicationRequestError(404, "not_found", "Guide not found.");
         const { rows: [existing] } = await db.query<PublicationRow>(
           "SELECT * FROM publications WHERE document_id = $1 AND revision = $2",
           [documentId, revision],
         );
         if (existing) return existing;
         if (revision !== document.revision) {
-          throw new PublicationRequestError(409, "stale_revision", "La guía cambió. Abre la revisión actual antes de publicar.");
+          throw new PublicationRequestError(409, "stale_revision", "The guide changed. Open the current revision before publishing.");
         }
         const { rowCount } = await db.query(
           "SELECT 1 FROM publications WHERE document_id = $1 AND status IN ('queued','validating','deploying')",
           [documentId],
         );
-        if (rowCount) throw new PublicationRequestError(409, "publication_pending", "Esta guía tiene una publicación en curso.");
+        if (rowCount) throw new PublicationRequestError(409, "publication_pending", "A publication is already in progress for this guide.");
 
         try {
           validateMarkdown(document.markdown);
-          if (draftMediaIds(document.markdown).length > 20) throw new Error("La guía admite hasta 20 capturas nuevas por publicación.");
+          if (draftMediaIds(document.markdown).length > 20) throw new Error("Each publication supports up to 20 new screenshots per guide.");
         } catch (error) {
-          throw new PublicationRequestError(422, "invalid_content", error instanceof Error ? error.message : "Revisa el contenido de la guía.");
+          throw new PublicationRequestError(422, "invalid_content", error instanceof Error ? error.message : "Review the guide content.");
         }
         const snapshot: Snapshot = {
           path: document.path,
@@ -133,11 +133,11 @@ export function createPublishingRouter(pool: Pool, requireAdmin: RequestHandler)
 
   router.post("/:id/retry", async (req, res) => {
     if (!publishingConfig(process.env)) {
-      res.status(503).json({ error: "publishing_unavailable", message: "La publicación aún no está configurada." });
+      res.status(503).json({ error: "publishing_unavailable", message: "Publishing is not configured yet." });
       return;
     }
     if (!uuid.test(req.params.id)) {
-      res.status(404).json({ error: "not_found", message: "No se encontró esta publicación." });
+      res.status(404).json({ error: "not_found", message: "Publication not found." });
       return;
     }
     const actor: string = res.locals.session.subject;
@@ -147,20 +147,20 @@ export function createPublishingRouter(pool: Pool, requireAdmin: RequestHandler)
         const { rows: [reference] } = await db.query<{ document_id: string }>(
           "SELECT document_id FROM publications WHERE id = $1", [req.params.id],
         );
-        if (!reference) throw new PublicationRequestError(404, "not_found", "No se encontró esta publicación.");
+        if (!reference) throw new PublicationRequestError(404, "not_found", "Publication not found.");
         await db.query("SELECT id FROM documents WHERE id = $1 FOR UPDATE", [reference.document_id]);
         const { rows: [job] } = await db.query<PublicationRow>(
           "SELECT * FROM publications WHERE id = $1 FOR UPDATE", [req.params.id],
         );
         if (["queued", "validating", "deploying"].includes(job.status)) return job;
         if (job.status !== "failed") {
-          throw new PublicationRequestError(409, "not_retryable", "Sólo se pueden reintentar las publicaciones fallidas.");
+          throw new PublicationRequestError(409, "not_retryable", "Only failed publications can be retried.");
         }
         const { rowCount } = await db.query(
           "SELECT 1 FROM publications WHERE document_id = $1 AND status IN ('queued','validating','deploying')",
           [job.document_id],
         );
-        if (rowCount) throw new PublicationRequestError(409, "publication_pending", "Esta guía tiene una publicación en curso.");
+        if (rowCount) throw new PublicationRequestError(409, "publication_pending", "A publication is already in progress for this guide.");
         const { rows: [updated] } = await db.query<PublicationRow>(
           `UPDATE publications SET status = CASE WHEN commit_sha IS NOT NULL THEN 'deploying'
             WHEN pull_number IS NOT NULL THEN 'validating' ELSE 'queued' END,
@@ -182,7 +182,7 @@ export function createPublishingRouter(pool: Pool, requireAdmin: RequestHandler)
   router.post("/:id/restore", async (req, res) => {
     const { revision } = req.body ?? {};
     if (!uuid.test(req.params.id) || !Number.isInteger(revision) || revision < 1 || revision > 2147483647) {
-      res.status(400).json({ error: "invalid_revision", message: "Selecciona una publicación y revisión válidas." });
+      res.status(400).json({ error: "invalid_revision", message: "Select a valid publication and revision." });
       return;
     }
     const actor: string = res.locals.session.subject;
@@ -192,7 +192,7 @@ export function createPublishingRouter(pool: Pool, requireAdmin: RequestHandler)
         const { rows: [job] } = await db.query<PublicationRow>(
           "SELECT * FROM publications WHERE id = $1 AND status = 'published'", [req.params.id],
         );
-        if (!job) throw new PublicationRequestError(404, "not_found", "No se encontró la versión publicada.");
+        if (!job) throw new PublicationRequestError(404, "not_found", "Published version not found.");
         const snapshot = job.snapshot;
         const { rows: [restored] } = await db.query<DocumentRow>(
           `UPDATE documents SET title = $3, description = $4, sidebar_position = $5,
@@ -202,7 +202,7 @@ export function createPublishingRouter(pool: Pool, requireAdmin: RequestHandler)
             snapshot.sidebarPosition, snapshot.markdown, snapshot.frontMatter],
         );
         if (!restored) {
-          throw new PublicationRequestError(409, "stale_revision", "La guía cambió. Abre la revisión actual antes de restaurar.");
+          throw new PublicationRequestError(409, "stale_revision", "The guide changed. Open the current revision before restoring.");
         }
         await saveRevision(db, restored);
         await audit(db, job.id, actor, "published", `Restaurada como borrador ${restored.revision}`);

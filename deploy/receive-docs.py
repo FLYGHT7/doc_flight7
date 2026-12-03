@@ -38,23 +38,23 @@ def unpack(target):
     with tarfile.open(fileobj=sys.stdin.buffer, mode="r|gz") as archive:
         for count, entry in enumerate(archive, 1):
             if count > 100_000:
-                raise ValueError("El artefacto contiene demasiados archivos")
+                raise ValueError("The artifact contains too many files")
             name = PurePosixPath(entry.name)
             if name.is_absolute() or ".." in name.parts:
-                raise ValueError("Ruta no permitida en el artefacto")
+                raise ValueError("Disallowed path in the artifact")
             output = target.joinpath(*name.parts)
             if entry.isdir():
                 output.mkdir(parents=True, exist_ok=True)
             elif entry.isfile():
                 total += entry.size
                 if total > MAX_SIZE:
-                    raise ValueError("El artefacto supera el tamaño permitido")
+                    raise ValueError("The artifact exceeds the size limit")
                 output.parent.mkdir(parents=True, exist_ok=True)
                 with archive.extractfile(entry) as source, output.open("xb") as dest:
                     shutil.copyfileobj(source, dest)
                 output.chmod(0o644)
             else:
-                raise ValueError("El artefacto contiene un tipo de archivo no permitido")
+                raise ValueError("The artifact contains a disallowed file type")
 
 
 def activate(target, name):
@@ -80,7 +80,7 @@ def release_target(value):
         return None
     target = Path(value)
     if len(target.parts) != 2 or target.parts[0] != "releases" or not SHA.fullmatch(target.name):
-        raise ValueError("La referencia de despliegue tiene un destino inesperado")
+        raise ValueError("The deployment reference has an unexpected target")
     return target
 
 
@@ -98,7 +98,7 @@ def recover_interrupted_promotion():
 def verify(release, revision):
     revision_file = release / "flight7-revision"
     if revision_file.read_text(encoding="utf-8").strip() != revision:
-        raise ValueError("La revisión del artefacto no coincide con la solicitada")
+        raise ValueError("The artifact revision does not match the requested revision")
 
     def digest(content):
         checksum = hashlib.sha256()
@@ -110,19 +110,19 @@ def verify(release, revision):
         # Actual bytes served must match the selected release, including assets.
         with urlopen(f"{LOOPBACK}{url}", timeout=10) as response:
             if response.geturl() != f"{LOOPBACK}{url}" or response.status != 200:
-                raise ValueError(f"El sitio no respondió en la ruta esperada {url}")
+                raise ValueError(f"The site did not respond at the expected route {url}")
             served = digest(response)
         with path.open("rb") as content:
             if digest(content) != served:
-                raise ValueError(f"El sitio sirvió contenido de otra versión en {url}")
+                raise ValueError(f"The site served content from a different release at {url}")
 
     compare("/flight7-revision", revision_file)
     routes = json.loads((release / "flight7-routes.json").read_text(encoding="utf-8"))
     if not isinstance(routes, list) or "/" not in routes or len(routes) > 500:
-        raise ValueError("El manifiesto no declara la portada del portal")
+        raise ValueError("The manifest does not include the portal home page")
     for route in routes:
         if not isinstance(route, str) or not ROUTE.fullmatch(route):
-            raise ValueError("Ruta de verificación no válida")
+            raise ValueError("Invalid verification route")
         page = release / route.lstrip("/") / "index.html"
         compare(route, page)
         assets = Assets()
@@ -133,7 +133,7 @@ def verify(release, revision):
                 continue
             path = PurePosixPath(unquote(url.path))
             if ".." in path.parts:
-                raise ValueError("Recurso estático fuera de la versión")
+                raise ValueError("Static asset outside the release")
             compare(url.path, release.joinpath(*path.parts[1:]))
 
 
@@ -171,14 +171,14 @@ def main():
             recover_interrupted_promotion()
             previous = pointer("previous")
             if previous is None:
-                raise ValueError("No hay una versión anterior disponible")
+                raise ValueError("No previous release is available")
             promote(previous)
-            print(f"Restaurada la revisión {previous.name}")
+            print(f"Restored revision {previous.name}")
         return
 
     match = re.fullmatch(r"publish ([0-9a-f]{40})", ssh_command or "")
     if not match or len(sys.argv) != 1:
-        raise ValueError("Comando de despliegue no autorizado")
+        raise ValueError("Unauthorized deployment command")
     revision = match.group(1)
     target = Path("releases") / revision
     with (ROOT / ".deploy.lock").open("a") as lock:
@@ -188,12 +188,12 @@ def main():
             package = Path(incoming)
             unpack(package)
             if (package / "flight7-revision").read_text(encoding="utf-8").strip() != revision:
-                raise ValueError("El artefacto declara una revisión diferente")
+                raise ValueError("The artifact declares a different revision")
             if not (ROOT / target).exists():
                 package.chmod(0o755)
                 package.replace(ROOT / target)
         promote(target)
-    print(f"Activada y verificada la revisión {revision}")
+    print(f"Activated and verified revision {revision}")
 
 
 if __name__ == "__main__":

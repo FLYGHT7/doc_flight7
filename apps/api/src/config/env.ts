@@ -3,7 +3,7 @@ export function readServerConfig(env: NodeJS.ProcessEnv) {
   const port = Number(env.PORT ?? "3001");
 
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw new Error("PORT debe ser un entero entre 1 y 65535.");
+    throw new Error("PORT must be an integer between 1 and 65535.");
   }
 
   return { host, port };
@@ -23,7 +23,7 @@ export function readPortalConfig(env: NodeJS.ProcessEnv): PortalConfig | undefin
 
   function required(name: string): string {
     const value = env[name]?.trim();
-    if (!value) throw new Error(`${name} es obligatorio para habilitar el portal.`);
+    if (!value) throw new Error(`${name} is required to enable the portal.`);
     return value;
   }
 
@@ -31,7 +31,7 @@ export function readPortalConfig(env: NodeJS.ProcessEnv): PortalConfig | undefin
   const isLocalHttp = site.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(site.hostname);
   if (site.username || site.password || site.pathname !== "/" || site.search || site.hash ||
       (site.protocol !== "https:" && (operational || !isLocalHttp))) {
-    throw new Error("SITE_ORIGIN debe ser el origen HTTPS del portal, sin ruta.");
+    throw new Error("SITE_ORIGIN must be the portal's HTTPS origin without a path.");
   }
 
   return {

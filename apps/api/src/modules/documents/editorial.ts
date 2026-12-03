@@ -31,12 +31,12 @@ export const sourceRoot = new URL("../../../../../", import.meta.url);
 export function editorialFields(payload: Record<string, unknown>) {
   const { title, description } = payload;
   if (typeof title !== "string" || !title.trim() || title.trim().length > 160 || /[\p{Cc}]/u.test(title)) {
-    throw new HttpError(422, "invalid_title", "El título debe tener entre 1 y 160 caracteres en una línea.");
+    throw new HttpError(422, "invalid_title", "The title must be between 1 and 160 characters on one line.");
   }
   if (description !== undefined && (
     typeof description !== "string" || description.length > 500 || /[\p{Cc}]/u.test(description)
   )) {
-    throw new HttpError(422, "invalid_description", "El resumen debe tener hasta 500 caracteres en una línea.");
+    throw new HttpError(422, "invalid_description", "The summary must be at most 500 characters on one line.");
   }
   return { title: title.trim(), description: (description ?? "").trim() };
 }
@@ -44,13 +44,13 @@ export function editorialFields(payload: Record<string, unknown>) {
 export function slugFor(title: string): string {
   const slug = title.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
     .replace(/[^a-z\d]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80).replace(/-$/, "");
-  if (!slug) throw new HttpError(422, "invalid_slug", "Usa al menos una letra latina o un número en el título.");
+  if (!slug) throw new HttpError(422, "invalid_slug", "Use at least one Latin letter or number in the title.");
   return slug;
 }
 
 export function checkMarkdown(markdown: unknown): string {
   if (typeof markdown !== "string" || Buffer.byteLength(markdown, "utf8") > 250_000) {
-    throw new HttpError(422, "invalid_markdown", "La guía debe tener un cuerpo Markdown de hasta 250 KB.");
+    throw new HttpError(422, "invalid_markdown", "The guide must contain a Markdown body of up to 250 KB.");
   }
   try {
     validateMarkdown(markdown);

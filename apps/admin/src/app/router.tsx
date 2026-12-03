@@ -16,15 +16,15 @@ function Header() {
         <img className="brand-mark" src={`${import.meta.env.BASE_URL}flyght7-logo.png`} alt="" width="32" height="32" />
         Flight7
       </Link>
-      <nav aria-label="Panel de administración">
+      <nav aria-label="Administration panel">
         {user?.role === "admin" && (
           <>
-            <NavLink to="/" end>Proyectos</NavLink>
-            <NavLink to="/cuentas">Cuentas</NavLink>
+            <NavLink to="/" end>Projects</NavLink>
+            <NavLink to="/cuentas">Accounts</NavLink>
           </>
         )}
-        <a href={docsUrl}>Documentación</a>
-        <NavLink to="/estado">Estado de la API</NavLink>
+        <a href={docsUrl}>Documentation</a>
+        <NavLink to="/estado">API status</NavLink>
       </nav>
       <SessionActions />
     </header>
@@ -47,13 +47,13 @@ export function AdminRouter() {
                 <Route path="cuentas" element={<Accounts />} />
                 <Route
                   path="documentos/:documentId"
-                  element={<Suspense fallback={<p role="status">Cargando editor…</p>}><DocumentRoute /></Suspense>}
+                  element={<Suspense fallback={<p role="status">Loading editor…</p>}><DocumentRoute /></Suspense>}
                 />
               </Route>
               <Route path="*" element={
                 <>
-                  <h1>Página no encontrada</h1>
-                  <Link to="/">Volver al inicio</Link>
+                  <h1>Page not found</h1>
+                  <Link to="/">Back to home</Link>
                 </>
               } />
             </Routes>

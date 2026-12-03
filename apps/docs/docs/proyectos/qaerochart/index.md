@@ -1,14 +1,14 @@
 ---
 title: qAeroChart
-description: Perfiles y diseños de cartas aeronáuticas en QGIS.
+description: Aeronautical chart profiles and layouts in QGIS.
 slug: /qaerochart
 sidebar_position: 1
 ---
 
-qAeroChart es un complemento de QGIS orientado a elaborar perfiles y cartas aeronáuticas. El repositorio reúne herramientas de edición para trabajar con los diseños de impresión. [README de qAeroChart](https://github.com/andures/qAeroChart#readme)
+qAeroChart is a QGIS plugin for creating profiles and aeronautical charts. Its repository includes editing tools for print layouts. [qAeroChart README](https://github.com/andures/qAeroChart#readme)
 
-## Primera sesión
+## First session
 
-Abre un proyecto QGIS de prueba con un diseño de impresión. Identifica el diseño que vas a editar y revisa los elementos existentes antes de abrir las herramientas de qAeroChart.
+Open a practice QGIS project with a print layout. Identify the layout you want to edit and review its existing items before opening the qAeroChart tools.
 
-La [guía de tablas de distancia y altitud](./tablas-de-diseno.md) muestra cómo recuperar una tabla que ya existe en un diseño.
+The [distance and altitude table guide](./tablas-de-diseno.md) shows how to load a table from an existing layout.

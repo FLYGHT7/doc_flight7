@@ -30,7 +30,7 @@ export function protectWrites(siteOrigin: string, developmentOrigins: readonly s
   const allowedOrigins = new Set([siteOrigin, ...developmentOrigins]);
   return (request, _response, next) => {
     if (!["GET", "HEAD", "OPTIONS"].includes(request.method) && !allowedOrigins.has(request.get("origin") ?? "")) {
-      next(new HttpError(403, "invalid_origin", "La solicitud debe iniciarse en el portal."));
+      next(new HttpError(403, "invalid_origin", "Send the request from the portal."));
       return;
     }
     next();
@@ -40,11 +40,11 @@ export function protectWrites(siteOrigin: string, developmentOrigins: readonly s
 export const requireAdministrator: RequestHandler = (_request, response, next) => {
   const session: Session | undefined = response.locals.session;
   if (!session) {
-    next(new HttpError(401, "authentication_required", "Inicia sesión para continuar."));
+    next(new HttpError(401, "authentication_required", "Sign in to continue."));
     return;
   }
   if (session.role !== "admin") {
-    next(new HttpError(403, "admin_required", "Tu cuenta tiene acceso de lectura."));
+    next(new HttpError(403, "admin_required", "Your account has read-only access."));
     return;
   }
   next();
@@ -103,7 +103,7 @@ export function createAuthentication(pool: Pool, config: PortalConfig) {
     const { email: input, password } = asRecord(request.body);
     const email = normalizeEmail(input);
     if (!email || !acceptablePassword(password)) {
-      throw new HttpError(401, "invalid_credentials", "Correo o contraseña inválidos.");
+      throw new HttpError(401, "invalid_credentials", "Incorrect email address or password.");
     }
     const accountKey = hash(`email:${email}`);
     const addressKey = hash(`address:${request.ip ?? request.socket.remoteAddress ?? "unknown"}`);
@@ -122,7 +122,7 @@ export function createAuthentication(pool: Pool, config: PortalConfig) {
     );
     const account = found.rows[0];
     const valid = await matchesPassword(password, account?.password_hash);
-    if (!valid || !account?.active) throw new HttpError(401, "invalid_credentials", "Correo o contraseña inválidos.");
+    if (!valid || !account?.active) throw new HttpError(401, "invalid_credentials", "Incorrect email address or password.");
 
     const session = randomBytes(32).toString("base64url");
     const old = cookie(request, sessionCookie);
@@ -131,7 +131,7 @@ export function createAuthentication(pool: Pool, config: PortalConfig) {
         "SELECT id, name, role FROM app_users WHERE id = $1 AND active AND password_hash = $2 FOR UPDATE",
         [account.id, account.password_hash],
       );
-      if (!active.rows[0]) throw new HttpError(401, "invalid_credentials", "Correo o contraseña inválidos.");
+      if (!active.rows[0]) throw new HttpError(401, "invalid_credentials", "Incorrect email address or password.");
       await db.query("DELETE FROM app_sessions WHERE expires_at <= now() OR token_hash = $1", [old ? hash(old) : null]);
       await db.query(
         "INSERT INTO app_sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '8 hours')",

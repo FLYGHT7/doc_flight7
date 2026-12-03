@@ -38,7 +38,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
       {session.state === "error" && (
         <div className="inline-notice session-notice" role="alert">
           <span>{session.message}</span>
-          <button type="button" className="button" onClick={retry}>Reintentar conexión</button>
+          <button type="button" className="button" onClick={retry}>Retry connection</button>
         </div>
       )}
       {children}
@@ -52,7 +52,7 @@ export function useSession() {
 
 export function SignInLink({ documentId }: { documentId?: string }) {
   const suffix = documentId ? `?documento=${encodeURIComponent(documentId)}` : "";
-  return <a href={`${import.meta.env.BASE_URL}ingresar${suffix}`} className="button button-primary">Iniciar sesión</a>;
+  return <a href={`${import.meta.env.BASE_URL}ingresar${suffix}`} className="button button-primary">Sign in</a>;
 }
 
 export function SessionActions() {
@@ -79,7 +79,7 @@ export function SessionActions() {
   return (
     <div className="account-actions">
       <span>{user.name}</span>
-      <button className="button" type="button" disabled={pending} onClick={logout}>Cerrar sesión</button>
+      <button className="button" type="button" disabled={pending} onClick={logout}>Sign out</button>
       {error && <span role="alert">{error}</span>}
     </div>
   );
@@ -114,29 +114,29 @@ export function Login() {
     }
   }
 
-  if (session.state === "loading") return <p role="status">Comprobando sesión…</p>;
-  if (session.user && returnToDocs) return <p role="status">Abriendo documentación…</p>;
+  if (session.state === "loading") return <p role="status">Checking session…</p>;
+  if (session.user && returnToDocs) return <p role="status">Opening documentation…</p>;
   if (session.user?.role === "admin") return <Navigate to={editorPath} replace />;
 
   return (
     <section className="login-panel">
-      <h1>{session.user ? "Documentación de Flight7" : "Iniciar sesión"}</h1>
+      <h1>{session.user ? "Flight7 documentation" : "Sign in"}</h1>
       {session.user ? (
         <>
-          <p>Tu cuenta tiene acceso de lectura al portal.</p>
-          <a className="button button-primary" href={docsUrl}>Abrir documentación</a>
+          <p>Your account can read the documentation.</p>
+          <a className="button button-primary" href={docsUrl}>Open documentation</a>
         </>
       ) : (
         <form className="login-form" onSubmit={submit}>
-          <label className="field">Correo electrónico
+          <label className="field">Email address
             <input name="email" type="email" required maxLength={254} autoComplete="username" />
           </label>
-          <label className="field">Contraseña
+          <label className="field">Password
             <input name="password" type="password" required autoComplete="current-password" />
           </label>
           {error && <p className="form-error" role="alert">{error}</p>}
           <button type="submit" className="button button-primary" disabled={pending}>
-            {pending ? "Ingresando…" : "Ingresar"}
+            {pending ? "Signing in…" : "Sign in"}
           </button>
         </form>
       )}
@@ -147,16 +147,16 @@ export function Login() {
 export function RequireAdministrator() {
   const session = useSession();
 
-  if (session.state === "loading") return <p role="status">Comprobando sesión…</p>;
+  if (session.state === "loading") return <p role="status">Checking session…</p>;
   if (session.state === "error") return null;
   if (session.user?.role === "admin") return <Outlet />;
   if (!session.user) return <Navigate to="/ingresar" replace />;
 
   return (
     <section className="login-panel">
-      <h1>Administración de documentación</h1>
-      <p>Tu cuenta tiene acceso de lectura al portal.</p>
-      <a className="button button-primary" href={docsUrl}>Abrir documentación</a>
+      <h1>Documentation administration</h1>
+      <p>Your account can read the documentation.</p>
+      <a className="button button-primary" href={docsUrl}>Open documentation</a>
     </section>
   );
 }

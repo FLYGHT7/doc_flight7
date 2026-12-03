@@ -1,18 +1,18 @@
 ---
 title: qOLS
-description: Creación de superficies limitadoras de obstáculos para pistas en QGIS.
+description: Create obstacle limitation surfaces for runways in QGIS.
 slug: /qols
 sidebar_position: 1
 ---
 
-qOLS es un complemento de QGIS para generar superficies limitadoras de obstáculos (OLS) de aeródromos y helipuertos. El repositorio identifica como referencia el Anexo 14 de la OACI, volúmenes I y II. [README de qOLS](https://github.com/andures/qOLS#readme)
+qOLS is a QGIS plugin for generating obstacle limitation surfaces (OLS) for aerodromes and heliports. The repository cites ICAO Annex 14, Volumes I and II, as the reference. [qOLS README](https://github.com/andures/qOLS#readme)
 
-## Alcance de la herramienta
+## Tool scope
 
-| Aspecto | Alcance documentado |
+| Item | Documented scope |
 | --- | --- |
-| Pistas | Una pista por análisis. Para estudiar varias pistas, prepara una ejecución por cada una. |
-| Coordenadas | El complemento opera en sistemas de coordenadas proyectados. |
-| Superficies | El README distingue las superficies actuales de las nuevas superficies que el proyecto sigue incorporando. |
+| Runways | One runway per analysis. Run a separate analysis for each runway. |
+| Coordinates | The plugin uses projected coordinate systems. |
+| Surfaces | The README distinguishes the surfaces currently supported from those still being added. |
 
-Consulta la [guía de instalación y preparación](./preparar-proyecto.md) para abrir el complemento y preparar los datos de un proyecto de prueba.
+See the [installation and setup guide](./preparar-proyecto.md) to open the plugin and prepare data for a test project.

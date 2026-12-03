@@ -7,12 +7,12 @@ const config = readPortalConfig(process.env);
 const pool = config ? createPool(config.databaseUrl) : undefined;
 const server = createApp(config && pool ? { config, pool } : undefined).listen(port, host, (error) => {
   if (error) {
-    console.error("No se pudo iniciar la API.", error);
+    console.error("Could not start the API.", error);
     process.exitCode = 1;
     return;
   }
 
-  console.log(`API Flight7 disponible en http://${host}:${port}/api/health`);
+  console.log(`Flight7 API listening at http://${host}:${port}/api/health`);
 });
 
 function stop() {

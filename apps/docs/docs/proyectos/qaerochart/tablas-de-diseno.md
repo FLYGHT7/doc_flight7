@@ -1,13 +1,13 @@
 ---
-title: Editar una tabla de distancia y altitud
-description: Selección de un diseño y carga de una tabla existente en qAeroChart.
+title: Edit a distance and altitude table
+description: Select a layout and load an existing table in qAeroChart.
 slug: /qaerochart/tablas-de-diseno
 sidebar_position: 2
 ---
 
-1. Abre la herramienta **Distance/Altitude Table** de qAeroChart.
-2. Elige el diseño de impresión en el selector **Layout**.
-3. Selecciona la tabla en **Existing tables** y usa **Load from Layout**.
-4. Revisa que la tabla cargada pertenezca al diseño elegido antes de editarla.
+1. Open qAeroChart's **Distance/Altitude Table** tool.
+2. Choose the print layout in the **Layout** selector.
+3. Choose a table under **Existing tables** and click **Load from Layout**.
+4. Before editing, verify that the table belongs to the selected layout.
 
-Si el proyecto tiene varios diseños, cambia el selector **Layout** y comprueba que se actualiza la lista de tablas. La copia local de qAeroChart documenta este cambio en `docs/pr-load-from-layout-fix-70.md`. [Repositorio qAeroChart](https://github.com/andures/qAeroChart)
+If the project has multiple layouts, change the **Layout** selection and check that the list of tables updates. The qAeroChart checkout describes this change in `docs/pr-load-from-layout-fix-70.md`. [qAeroChart repository](https://github.com/andures/qAeroChart)

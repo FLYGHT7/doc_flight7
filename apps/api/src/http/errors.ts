@@ -21,21 +21,21 @@ export const sendError: ErrorRequestHandler = (error: unknown, _request, respons
     return;
   }
   if (isErrorType(error, "entity.too.large")) {
-    response.status(413).json({ error: "too_large", message: "El contenido supera el tamaño permitido." });
+    response.status(413).json({ error: "too_large", message: "The content exceeds the size limit." });
     return;
   }
   if (isErrorType(error, "entity.parse.failed")) {
-    response.status(400).json({ error: "invalid_json", message: "La solicitud contiene JSON inválido." });
+    response.status(400).json({ error: "invalid_json", message: "The request contains invalid JSON." });
     return;
   }
   if (isErrorType(error, "encoding.unsupported") || isErrorType(error, "charset.unsupported")) {
-    response.status(415).json({ error: "unsupported_encoding", message: "La codificación de la solicitud no es compatible." });
+    response.status(415).json({ error: "unsupported_encoding", message: "The request encoding is not supported." });
     return;
   }
   const sqlState = error && typeof error === "object" && "code" in error && typeof error.code === "string" &&
     /^[0-9A-Z]{5}$/.test(error.code) ? error.code : undefined;
-  console.error("Error inesperado de la API", error instanceof Error ? error.name : typeof error, sqlState ?? "");
-  response.status(500).json({ error: "server_error", message: "No se pudo completar la operación." });
+  console.error("Unexpected API error", error instanceof Error ? error.name : typeof error, sqlState ?? "");
+  response.status(500).json({ error: "server_error", message: "Could not complete the operation." });
 };
 
 function isErrorType(error: unknown, type: string): boolean {

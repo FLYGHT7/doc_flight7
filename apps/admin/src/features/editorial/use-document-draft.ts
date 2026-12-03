@@ -36,7 +36,7 @@ function recover(key: string, document: Document): DraftState {
       ...initial,
       fields,
       phase: conflict ? "conflict" : "dirty",
-      message: conflict ? "El servidor tiene una revisión más reciente. Recuperamos los cambios de esta pestaña." : "",
+      message: conflict ? "The server has a newer revision. This tab's unsaved changes were recovered." : "",
     };
   } catch {
     return initial;
@@ -75,7 +75,7 @@ export function useDocumentDraft(document: Document, userId: string) {
   const save = useCallback(async () => {
     if (inFlight.current || (state.phase !== "dirty" && state.phase !== "failed")) return;
     if (!state.fields.title.trim()) {
-      setState((current) => ({ ...current, phase: "failed", message: "Escribe un título para guardar la guía." }));
+      setState((current) => ({ ...current, phase: "failed", message: "Enter a title to save the guide." }));
       return;
     }
 
@@ -93,7 +93,7 @@ export function useDocumentDraft(document: Document, userId: string) {
       setState((current) => ({
         ...current,
         phase: conflict ? "conflict" : "failed",
-        message: conflict ? "Otra pestaña o persona guardó una revisión más reciente." : errorMessage(error),
+        message: conflict ? "Another tab or user saved a newer revision." : errorMessage(error),
       }));
     } finally {
       inFlight.current = false;
@@ -143,7 +143,7 @@ export function useDocumentDraft(document: Document, userId: string) {
   function replaceSaved(saved: Document) {
     setState((current) => {
       if (current.phase !== "saved") {
-        return { ...current, saved, phase: "conflict", message: "La versión recuperada se guardó en el servidor mientras editabas." };
+        return { ...current, saved, phase: "conflict", message: "A restored revision was saved to the server while you were editing." };
       }
       return { saved, fields: fieldsFrom(saved), phase: "saved", message: "", editorVersion: current.editorVersion + 1 };
     });

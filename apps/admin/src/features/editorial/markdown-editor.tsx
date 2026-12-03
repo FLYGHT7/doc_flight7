@@ -11,7 +11,6 @@ import { parseVideoUrl, validateVideo, watchVideoUrl } from "@flight7/content/vi
 import "@mdxeditor/editor/style.css";
 import { errorMessage } from "../../lib/api-client";
 import { editorial } from "./api";
-import { editorTranslation } from "./translations";
 
 type Video = { provider: "youtube" | "vimeo"; id: string; title: string };
 
@@ -53,7 +52,7 @@ function ImageDialog() {
     const files = file instanceof HTMLInputElement ? file.files : null;
 
     if (!altText || (!files?.length && !values?.src)) {
-      setFormError("Elige una imagen y escribe su texto alternativo.");
+      setFormError("Choose an image and enter its alt text.");
       return;
     }
 
@@ -67,25 +66,25 @@ function ImageDialog() {
   }
 
   return (
-    <MediaDialog label={values ? "Editar imagen" : "Insertar imagen"} close={close}>
+    <MediaDialog label={values ? "Edit image" : "Insert image"} close={close}>
       <form onSubmit={submit}>
-        <h2>{values ? "Editar imagen" : "Insertar imagen"}</h2>
+        <h2>{values ? "Edit image" : "Insert image"}</h2>
         <label className="field">
-          {values ? "Reemplazar archivo" : "Archivo de imagen"}
+          {values ? "Replace file" : "Image file"}
           <input name="image" type="file" required={!values} accept="image/jpeg,image/png,image/webp" disabled={upload === "uploading"} />
         </label>
         <label className="field">
-          Texto alternativo
+          Alt text
           <input name="alt" required maxLength={240} defaultValue={values?.altText} disabled={upload === "uploading"} />
         </label>
-        <p className="field-note">Describe lo que se necesita reconocer en la captura.</p>
+        <p className="field-note">Describe what the reader needs to recognize in the screenshot.</p>
         {formError && <p className="form-error" role="alert">{formError}</p>}
-        {upload === "error" && <p className="form-error" role="alert">La carga falló. Revisa el formato de la imagen y vuelve a intentarlo.</p>}
+        {upload === "error" && <p className="form-error" role="alert">Upload failed. Check the image format and try again.</p>}
         <div className="button-row">
           <button className="button button-primary" type="submit" disabled={upload === "uploading"}>
-            {upload === "uploading" ? "Subiendo…" : "Guardar imagen"}
+            {upload === "uploading" ? "Uploading…" : "Save image"}
           </button>
-          <button className="button" type="button" onClick={() => close()}>Cancelar</button>
+          <button className="button" type="button" onClick={() => close()}>Cancel</button>
         </div>
       </form>
     </MediaDialog>
@@ -104,21 +103,21 @@ function VideoDialog({ initial, save, close }: { initial?: Video; save: (video: 
       save(validateVideo({ ...parsed, title }));
       close();
     } catch {
-      setError("Ingresa un enlace válido de YouTube o Vimeo y un título para el video.");
+      setError("Enter a valid YouTube or Vimeo link and a video title.");
     }
   }
 
   return (
-    <MediaDialog label={initial ? "Editar video" : "Insertar video"} close={close}>
+    <MediaDialog label={initial ? "Edit video" : "Insert video"} close={close}>
       <form onSubmit={submit}>
-        <h2>{initial ? "Editar video" : "Insertar video"}</h2>
-        <label className="field">Enlace del video<input name="url" type="url" required defaultValue={initial && watchVideoUrl(initial)} /></label>
-        <label className="field">Título<input name="title" required maxLength={150} defaultValue={initial?.title} /></label>
-        <p className="field-note">El video debe estar disponible para quienes lean la guía.</p>
+        <h2>{initial ? "Edit video" : "Insert video"}</h2>
+        <label className="field">Video link<input name="url" type="url" required defaultValue={initial && watchVideoUrl(initial)} /></label>
+        <label className="field">Title<input name="title" required maxLength={150} defaultValue={initial?.title} /></label>
+        <p className="field-note">Make sure readers can access the video.</p>
         {error && <p className="form-error" role="alert">{error}</p>}
         <div className="button-row">
-          <button className="button button-primary" type="submit">Guardar video</button>
-          <button className="button" type="button" onClick={close}>Cancelar</button>
+          <button className="button button-primary" type="submit">Save video</button>
+          <button className="button" type="button" onClick={close}>Cancel</button>
         </div>
       </form>
     </MediaDialog>
@@ -153,8 +152,8 @@ const VideoBlock: DirectiveDescriptor["Editor"] = ({ mdastNode }) => {
 
   return (
     <div className="editor-video" contentEditable={false}>
-      <span><strong>{video?.title ?? "Video por corregir"}</strong>{video && ` · ${video.provider === "youtube" ? "YouTube" : "Vimeo"}`}</span>
-      <button className="button" type="button" onClick={() => setOpen(true)}>Editar video</button>
+      <span><strong>{video?.title ?? "Video needs attention"}</strong>{video && ` · ${video.provider === "youtube" ? "YouTube" : "Vimeo"}`}</span>
+      <button className="button" type="button" onClick={() => setOpen(true)}>Edit video</button>
       {open && <VideoDialog initial={video} save={(attributes) => update({ attributes })} close={() => setOpen(false)} />}
     </div>
   );
@@ -218,20 +217,19 @@ export function MarkdownEditor({
         className="visual-editor"
         contentEditableClassName="visual-editor-content"
         markdown={markdown}
-        translation={editorTranslation}
         suppressHtmlProcessing
-        placeholder="Escribe los pasos de la guía…"
+        placeholder="Write the steps in this guide…"
         onChange={(value, initializing) => {
           if (initializing) return;
           onParseError("");
           onChange(value);
         }}
-        onError={() => onParseError("El contenido incluye un formato que el editor visual no puede recuperar. El Markdown guardado sigue disponible.")}
+        onError={() => onParseError("The visual editor cannot read this formatting. You can still view the saved Markdown.")}
         plugins={[
           headingsPlugin(), quotePlugin(), listsPlugin(), linkPlugin({ validateUrl: isEditableLink }), linkDialogPlugin(),
           tablePlugin(), thematicBreakPlugin(), markdownShortcutPlugin(),
           codeBlockPlugin({ defaultCodeBlockLanguage: "" }),
-          codeMirrorPlugin({ codeBlockLanguages: { "": "Texto", bash: "Bash", javascript: "JavaScript", json: "JSON", python: "Python", sql: "SQL", xml: "XML" } }),
+          codeMirrorPlugin({ codeBlockLanguages: { "": "Plain text", bash: "Bash", javascript: "JavaScript", json: "JSON", python: "Python", sql: "SQL", xml: "XML" } }),
           imagePlugin({
             imageUploadHandler: upload,
             imagePreviewHandler: async (source) => imagePreviewUrl(source, documentId),
@@ -259,7 +257,7 @@ export function MarkdownEditor({
           }),
         ]}
       />
-      <p className="field-note">Puedes pegar o arrastrar capturas. Selecciona cada imagen para agregar su texto alternativo.</p>
+      <p className="field-note">Paste or drop screenshots, then select each image to add alt text.</p>
       {uploadError && <p className="form-error" role="alert">{uploadError}</p>}
     </>
   );

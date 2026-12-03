@@ -1,32 +1,40 @@
-# Producción en el VPS Ubuntu de Flight7
+# Production on the Flight7 Ubuntu VPS
 
-El VPS sirve Docusaurus en `/` y el panel en `/admin/`. Nginx envía `/api/` a Express en `127.0.0.1:3001`. El portal de lectura usa la sesión de Flight7 para autorizar páginas y recursos estáticos.
+The VPS serves Docusaurus at `/` and the administration panel at `/admin/`. Nginx proxies `/api/` to Express at `127.0.0.1:3001`. The reading portal uses the Flight7 session to authorize pages and static assets.
 
-Comparte la URL directa `/admin/ingresar` con las personas autorizadas que necesiten iniciar sesión.
+Share the direct sign-in URL `/admin/ingresar` with authorized users.
 
-## Preparación del VPS
+## Prepare the VPS
 
-1. Reserva un dominio y configura HTTPS. Adapta [flight7.nginx.conf](flight7.nginx.conf) con el dominio y el certificado reales. Comprueba que Nginx incluye `http_auth_request_module` y valida la configuración con `nginx -t` antes de recargar.
-2. Instala Node 26 e ImageMagick. Ajusta la ruta de Node en las unidades de systemd y `IMAGE_CONVERT_BIN` si el binario de ImageMagick se llama `magick` en el VPS. Crea las cuentas de servicio `flight7` para la API, `flight7-publisher` para publicar y `flight7-deploy` para recibir versiones del portal.
-3. Instala y compila la aplicación en `/srv/flight7/app`. Configura `/etc/flight7/api.env` según [el ejemplo de entorno](../apps/api/.env.example). Fija `SITE_ORIGIN` con el dominio HTTPS y sin barra final. Ejecuta las migraciones e inicializa la cuenta administradora según el README principal. Inicia el proceso con [flight7-api.service](flight7-api.service).
-4. Compila el panel con `npm run build --workspace apps/admin`. Copia el contenido de `apps/admin/dist/` a `/srv/flight7/panel/current/admin/`. Nginx sólo necesita acceso de lectura a ese directorio.
-5. Prepara `/srv/flight7/docs/releases` y `/srv/flight7/docs` para que `flight7-deploy` pueda crear versiones y cambiar los enlaces de activación. Nginx debe poder recorrer esos directorios y leer los artefactos. Instala [receive-docs.py](receive-docs.py) como ejecutable propiedad de root en `/usr/local/libexec/flight7-receive-docs`. El servicio escuchando en `127.0.0.1:8091` se usa para comprobar el contenido activo desde el VPS.
+1. Choose a domain and configure HTTPS. Adapt [flight7.nginx.conf](flight7.nginx.conf) with the real domain and certificate paths. Confirm that Nginx includes `http_auth_request_module` and run `nginx -t` before reloading.
+2. Install Node 26 and ImageMagick. Adjust the Node path in the systemd units and set `IMAGE_CONVERT_BIN` to match the ImageMagick executable. Create the `flight7` API service account, the `flight7-publisher` worker account, and the `flight7-deploy` account that receives documentation releases.
+3. Install and build the application in `/srv/flight7/app`. Configure `/etc/flight7/api.env` using the [example environment file](../apps/api/.env.example). Set `SITE_ORIGIN` to the HTTPS origin without a trailing slash. Run migrations and initialize the administrator as described in the main README, explicitly loading the production environment file. Start the API with [flight7-api.service](flight7-api.service).
+4. Build the panel with `npm run build --workspace apps/admin`. Copy the contents of `apps/admin/dist/` into `/srv/flight7/panel/current/admin/`. Nginx needs read access to that directory.
+5. Prepare `/srv/flight7/docs/releases` and `/srv/flight7/docs` so `flight7-deploy` can create releases and update promotion links. Ensure Nginx can traverse the directories and read artifacts. Install [receive-docs.py](receive-docs.py) as a root-owned executable at `/usr/local/libexec/flight7-receive-docs`. Nginx serves the active release internally at `127.0.0.1:8091` for verification.
 
-## Conexión de GitHub y publicación
+## GitHub Actions and editorial publishing
 
-1. Usa un repositorio privado. Configura `main` como rama protegida, exige CI y que la rama editorial esté actualizada, habilita squash y aplica las reglas también a la GitHub App. La App debe estar instalada en este repositorio con acceso de escritura a Contents, Pull requests y Actions. Actions permite reintentar ejecuciones fallidas.
-2. Configura los valores `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY_FILE` y `GITHUB_REPOSITORY` para la API y el proceso de publicación. La llave privada de instalación permanece en un archivo del VPS accesible sólo por la cuenta de publicación. La unidad [flight7-publisher.service](flight7-publisher.service) carga la configuración común y la del publicador. La URL interna de verificación se puede ajustar mediante `DOCS_VERIFY_ORIGIN`.
-3. Autoriza la llave SSH de despliegue de GitHub en la cuenta `flight7-deploy` con el comando forzado indicado abajo. Guarda la llave y la clave pública verificada del host en los secretos de Actions `DOCS_VPS_SSH_KEY` y `DOCS_VPS_KNOWN_HOSTS`. Configura las variables del repositorio `DOCS_VPS_HOST`, `DOCS_SITE_URL` y `DOCS_DEPLOY_ENABLED=true` cuando el destino esté preparado. El flujo se define en [deploy-docs.yml](../.github/workflows/deploy-docs.yml).
+1. The [documentation deployment workflow](../.github/workflows/deploy-docs.yml) builds and ships the reading site. Add the public part of the GitHub Actions deploy key to the `flight7-deploy` account with the forced command below. Store the private key and verified VPS host key as the Actions secrets `DOCS_VPS_SSH_KEY` and `DOCS_VPS_KNOWN_HOSTS`. Set the repository variables `DOCS_VPS_HOST`, `DOCS_SITE_URL`, and `DOCS_DEPLOY_ENABLED=true` when the destination is ready.
+2. To enable publishing from the administration panel, configure a private documentation repository. Protect `main`, require CI and an up-to-date publishing branch, enable squash merges, and apply the rules to the GitHub App. Install the GitHub App on that repository with write access to Contents, Pull requests, and Actions. The Actions permission allows failed runs to be retried.
+3. Set `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY_FILE`, and `GITHUB_REPOSITORY` for the API and publisher. Store the installation private key in a VPS file readable only by the publisher account. The [flight7-publisher.service](flight7-publisher.service) unit loads the common environment and the publisher-specific environment. Use `DOCS_VERIFY_ORIGIN` to configure the internal verification origin when needed.
 
 ```text
-restrict,command="/usr/local/libexec/flight7-receive-docs" ssh-ed25519 CLAVE_PUBLICA
+restrict,command="/usr/local/libexec/flight7-receive-docs" ssh-ed25519 PUBLIC_KEY
 ```
 
-El publicador sólo confirma una revisión cuando la ejecución de despliegue finaliza y el VPS responde con ese commit y esa página. El instalador conserva la versión activa anterior y la recupera si la comprobación de la revisión nueva falla. La siguiente operación de despliegue repara cualquier activación que haya quedado interrumpida.
+The worker confirms publication once the deployment run succeeds and the VPS serves the corresponding commit and guide. The installer retains the previous artifact and restores it if verification fails. The next deployment recovers any interrupted promotion.
 
-## Recuperación y verificación
+## Update the API and administration panel
 
-- Para una reversión técnica, ejecuta localmente `sudo -u flight7-deploy /usr/local/libexec/flight7-receive-docs --rollback`. Conserva el artefacto anterior y comprueba la portada y la URL de la guía desde una sesión lectora.
-- Para una reversión editorial, restaura una publicación anterior como borrador desde el historial, revisa el contenido y publica la nueva revisión. Esto deja el cambio registrado en Git.
-- Guarda un respaldo de PostgreSQL y de la configuración del VPS en almacenamiento con el acceso aprobado por Flight7. Practica la restauración en pruebas antes del piloto.
-- Comprueba que una visita anónima a una guía recibe HTTP 401, que el formulario abre por su URL directa, que una cuenta lectora abre la guía y sus imágenes, y que sólo una cuenta administradora puede editar y publicar. Si una publicación se detiene, consulta el estado del panel y las ejecuciones del commit en GitHub.
+The documentation workflow deploys the reading site. After an application change, also deploy the API and the panel from the desired revision. On the VPS, verify that `/srv/flight7/app` is clean, point its Git origin to the production repository, and fast-forward it to the approved commit. For a release that also updates the guides, verify the same commit at `http://127.0.0.1:8091/flight7-revision`. Keep the environment files outside the checkout.
+
+1. Back up PostgreSQL. Run `npm ci` and build `apps/api` and `apps/admin` as the unprivileged build account. Verify the builds before replacing the live panel or restarting the service.
+2. In `/srv/flight7/app/apps/api`, run `/usr/local/bin/node --env-file=/etc/flight7/api.env src/db/migrate.ts` as `flight7`. The English seed migration updates original published guides that have no newer draft or active publication. It records a new revision and retains the earlier history. Review any existing edited drafts separately.
+3. Copy the new panel assets into `/srv/flight7/panel/current/admin/` before replacing `index.html`. Retain the previous hashed assets for open browser sessions. Restart `flight7-api` and, if installed and active, `flight7-publisher`. Check the API, the panel, and a guide using a real browser session.
+
+## Recovery and verification
+
+- For an artifact rollback, run `sudo -u flight7-deploy /usr/local/libexec/flight7-receive-docs --rollback` on the VPS. Check the catalog and a guide URL with a reader session.
+- For an editorial rollback, restore an earlier publication as a draft from the history, review it, and publish the revision. This records the change in Git.
+- Back up PostgreSQL and VPS configuration to storage with Flight7-approved access. Rehearse restoration in a test environment before the pilot.
+- Confirm that an anonymous visit to a guide returns HTTP 401, the sign-in form opens at its direct URL, a reader can open the guide and its images, and only administrators can edit and publish. If a publication stalls, check the panel status and the commit's GitHub Actions runs.

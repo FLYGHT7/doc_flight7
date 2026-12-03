@@ -1,18 +1,18 @@
 ---
-title: Instalar qOLS y preparar el proyecto
-description: Primera sesión de qOLS con datos de prueba en QGIS.
+title: Install qOLS and set up the project
+description: Get started with qOLS using sample data in QGIS.
 slug: /qols/preparar-proyecto
 sidebar_position: 2
 ---
 
-## Abrir qOLS
+## Open qOLS
 
-1. En QGIS, abre **Complementos → Administrar e instalar complementos** y busca **qOLS** en el repositorio oficial de complementos.
-2. Activa el complemento y abre su panel desde la barra de herramientas o desde el menú **Complementos**.
-3. Abre un proyecto de prueba y verifica el sistema de coordenadas proyectado de los datos que vas a usar.
+1. In QGIS, open **Plugins → Manage and Install Plugins** and search for **qOLS** in the official plugin repository.
+2. Enable the plugin and open its panel from the toolbar or the **Plugins** menu.
+3. Open a test project and verify the projected coordinate system of the data you will use.
 
-## Registrar la prueba
+## Record the test
 
-Anota la pista analizada, las capas de entrada y sus sistemas de coordenadas, la versión de qOLS y la configuración usada. Conserva ese registro junto al proyecto QGIS para que otra persona pueda revisar la misma ejecución.
+Record the runway you analyzed, the input layers and their coordinate systems, the qOLS version, and the settings you used. Keep that record with the QGIS project so someone else can review the same run.
 
-Consulta el [README de qOLS](https://github.com/andures/qOLS#installation) para ver las capturas del menú y la barra de herramientas.
+See the [qOLS README](https://github.com/andures/qOLS#installation) for screenshots of the menu and toolbar.

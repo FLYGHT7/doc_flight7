@@ -1,16 +1,16 @@
-# Estructura de archivos y arranque del monorepo
+# Repository layout and monorepo setup
 
-## Objetivo principal
+## Main objective
 
-Dejar una base que el equipo de Flight7 pueda instalar y levantar desde el repositorio para abrir el portal Docusaurus y comprobar que el panel administrativo se comunica con la API. La estructura define dónde se implementará cada función de la [arquitectura general](01-portal-documentacion-qgis.md).
+Give the Flight7 team a repository they can install and run to open the Docusaurus portal and verify that the administration panel communicates with the API. The layout identifies where each part of the [overall architecture](01-portal-documentacion-qgis.md) will be implemented.
 
-## Árbol previsto
+## Planned layout
 
 ```text
 doc_flight7/
-├── package.json                    # npm workspaces y comandos de las tres apps
+├── package.json                    # npm workspaces and commands for all three apps
 ├── package-lock.json
-├── tsconfig.base.json              # Reglas comunes de TypeScript
+├── tsconfig.base.json              # Shared TypeScript settings
 ├── .gitignore
 ├── apps/
 │   ├── docs/
@@ -24,20 +24,20 @@ doc_flight7/
 │   │   │           ├── _category_.json
 │   │   │           ├── index.md
 │   │   │           ├── actualizar-capas.md
-│   │   │           └── media/       # Capturas publicadas de este proyecto
+│   │   │           └── media/       # Published screenshots for this project
 │   │   ├── src/
-│   │   │   ├── pages/index.tsx      # Catálogo
-│   │   │   └── plugins/video.ts    # Renderizado de la directiva de video
-│   │   └── static/                 # Recursos compartidos del portal
+│   │   │   ├── pages/index.tsx      # Catalog
+│   │   │   └── plugins/video.ts    # Video directive renderer
+│   │   └── static/                 # Shared portal assets
 │   ├── admin/
 │   │   ├── package.json
 │   │   ├── tsconfig.json
 │   │   ├── index.html
 │   │   ├── vite.config.ts
 │   │   └── src/
-│   │       ├── main.tsx            # Punto de entrada de React
+│   │       ├── main.tsx            # React entry point
 │   │       ├── app/router.tsx
-│   │       ├── lib/api-client.ts   # Peticiones HTTP a /api
+│   │       ├── lib/api-client.ts   # HTTP requests to /api
 │   │       └── features/
 │   │           ├── auth/
 │   │           ├── projects/
@@ -49,9 +49,9 @@ doc_flight7/
 │       ├── .env.example
 │       ├── migrations/
 │       └── src/
-│           ├── app.ts             # Construye Express y monta routers
-│           ├── server.ts          # Configuración y escucha HTTP
-│           ├── worker.ts          # Entrada del proceso de publicación
+│           ├── app.ts             # Creates the Express app and mounts routers
+│           ├── server.ts          # HTTP configuration and listener
+│           ├── worker.ts          # Publishing worker entry point
 │           ├── config/env.ts
 │           ├── db/pool.ts
 │           ├── http/middleware/
@@ -76,46 +76,46 @@ doc_flight7/
 └── README.md
 ```
 
-El árbol describe la estructura objetivo. La primera entrega crea los puntos de entrada, la configuración común y una guía de prueba. Los módulos de negocio, las migraciones, el proceso de publicación y el paquete compartido se incorporan con su primera función en las fases del plan general.
+The tree shows the target layout. The first delivery creates the entry points, shared configuration, and a sample guide. Business modules, migrations, the publishing worker, and the shared package join the repository in the phase that first needs them.
 
-## Responsabilidad y dependencias
+## Responsibilities and dependencies
 
-| Área | Qué contiene |
+| Area | Contents |
 | --- | --- |
-| `apps/docs` | Docusaurus, navegación, Markdown publicado y renderizado. El sitio de lectura se puede compilar sin levantar Express. |
-| `apps/admin` | Pantallas y estado de la interfaz. Cada función agrupa sus componentes y peticiones. `api-client.ts` centraliza el transporte y los errores comunes. |
-| `apps/api` | Sesiones, permisos, validación en servidor, persistencia y servicios de publicación. Cada módulo agrupa sus rutas, operaciones y acceso a datos cuando lo necesita. Por ejemplo, `documents.routes.ts` valida la solicitud y llama a `documents.service.ts`, que guarda mediante `documents.repository.ts`. |
-| `packages/content` | Contrato compartido de Markdown, metadatos y video. Se exportan funciones compatibles con el entorno de sus consumidores. El acceso a PostgreSQL, secretos y credenciales de proveedores pertenece a la API. |
+| `apps/docs` | Docusaurus, navigation, published Markdown, and rendering. The reading site builds without a running Express instance. |
+| `apps/admin` | Screens and UI state. Each feature groups its components and requests. `api-client.ts` centralizes transport and common errors. |
+| `apps/api` | Sessions, permissions, server-side validation, storage, and publishing services. Each module groups its routes, operations, and data access as needed. For example, `documents.routes.ts` validates the request and calls `documents.service.ts`, which saves through `documents.repository.ts`. |
+| `packages/content` | Shared Markdown, metadata, and video contract. Export functions that work in their consumers' environments. PostgreSQL access, secrets, and provider credentials belong in the API. |
 
-El panel se comunica con Express por HTTP. Las aplicaciones importan las funciones compartidas mediante el nombre del paquete y sus exportaciones públicas. En Express, `app.ts` permite crear la aplicación para pruebas sin abrir un puerto fijo. `server.ts` inicia el servidor y `worker.ts` ejecuta las publicaciones pendientes con la misma base de código.
+The panel connects to Express over HTTP. Applications import the shared functions through the package's public exports. Express's `app.ts` creates the application for tests without opening a fixed port. `server.ts` starts the server, and `worker.ts` processes queued publications from the same codebase.
 
-| Ruta de producción | Componente que responde |
+| Production path | Handler |
 | --- | --- |
-| `/` y `/proyectos/…` | El proxy del VPS Ubuntu sirve el sitio compilado por Docusaurus. |
-| `/admin/` y rutas hijas | El proxy sirve la aplicación React compilada con Vite y devuelve el HTML del panel al abrir directamente una ruta de navegación válida. |
-| `/api/…` | El proxy reenvía la solicitud a Express en la interfaz local. Los errores y las rutas desconocidas devuelven JSON con su código HTTP. |
+| `/` and `/proyectos/…` | The Ubuntu VPS proxy serves the compiled Docusaurus site. |
+| `/admin/` and its subpaths | The proxy serves the Vite-built React application and returns the panel HTML for direct visits to valid client routes. |
+| `/api/…` | The proxy forwards the request to Express on loopback. Errors and unknown routes return JSON with their HTTP status. |
 
-Vite sirve y compila el panel con base `/admin/`. En desarrollo, Docusaurus reenvía `/admin/` y `/api/` a Vite, y Vite reenvía `/api/` a Express. En producción, el proxy del VPS conserva las mismas rutas bajo un dominio. Las variables `VITE_*` se incorporan al cliente, así que el panel sólo usa configuración pública. [Ruta base](https://vite.dev/guide/build#public-base-path) · [Proxy de desarrollo](https://vite.dev/config/server-options#server-proxy) · [Variables de entorno](https://vite.dev/guide/env-and-mode#env-variables)
+Vite serves and builds the panel with a base path of `/admin/`. In development, Docusaurus proxies `/admin/` and `/api/` to Vite, and Vite forwards `/api/` to Express. In production, the VPS proxy preserves the same paths under one domain. The client bundle includes `VITE_*` variables, so those variables contain only public settings. [Base path](https://vite.dev/guide/build#public-base-path) · [Development proxy](https://vite.dev/config/server-options#server-proxy) · [Environment variables](https://vite.dev/guide/env-and-mode#env-variables)
 
-## Fase 0 · Verificar herramientas y puntos de montaje
+## Phase 0 · Verify tools and mount points
 
-Esta fase confirma que las aplicaciones se puedan instalar juntas y que cada una pueda tomar su ruta sin interferir con las demás.
+Confirm that the applications install together and that each can serve its designated routes without interfering with the others.
 
-- Elegir una versión LTS de Node.js compatible con las versiones fijadas de Vite, Express y Docusaurus. Usar la misma versión en desarrollo y CI.
-- Usar `workspaces` del `package.json` raíz, Vite con plantilla React TypeScript y `express.Router()` para los módulos de la API. [npm workspaces](https://docs.npmjs.com/cli/v11/using-npm/workspaces/) · [Plantillas de Vite](https://vite.dev/guide/#scaffolding-your-first-vite-project) · [Rutas de Express](https://expressjs.com/en/5x/guide/routing/)
-- **Cierre.** Quedan registrados la versión de Node, los comandos de arranque y el reparto de rutas de producción.
+- Choose a Node.js LTS release compatible with the locked versions of Vite, Express, and Docusaurus. Use the same version in development and CI.
+- Use root `package.json` workspaces, Vite with the React TypeScript template, and `express.Router()` for API modules. [npm workspaces](https://docs.npmjs.com/cli/v11/using-npm/workspaces/) · [Vite templates](https://vite.dev/guide/#scaffolding-your-first-vite-project) · [Express routing](https://expressjs.com/en/5x/guide/routing/)
+- **Acceptance.** Record the Node version, startup commands, and production path assignments.
 
-## Fase 1 · Crear el monorepo y sus puntos de entrada
+## Phase 1 · Create the monorepo and entry points
 
-Esta fase deja las tres aplicaciones ejecutables con una instalación reproducible.
+Deliver all three applications with a reproducible installation.
 
-- Crear el manifiesto privado raíz con los tres workspaces y un único `package-lock.json`. Cada aplicación declara sus dependencias y su configuración de TypeScript. Definir comandos de desarrollo, compilación y comprobación de tipos desde la raíz.
-- Crear `apps/docs` con una portada y una guía de ejemplo, `apps/admin` con su entrada React y `apps/api` con `app.ts`, `server.ts` y `GET /api/health`. Conectar el panel a esa ruta para verificar el recorrido HTTP. [npm workspaces](https://docs.npmjs.com/cli/v11/using-npm/workspaces/) · [Rutas de Express](https://expressjs.com/en/5x/guide/routing/) · [Navegación de Docusaurus](https://docusaurus.io/docs/sidebar/autogenerated)
-- **Cierre.** `npm ci` instala el repositorio desde la raíz. Docusaurus muestra la guía, Vite abre el panel y el panel recibe JSON de Express a través del proxy de desarrollo.
+- Create a private root manifest with the three workspaces and a single `package-lock.json`. Each application declares its dependencies and TypeScript settings. Define development, build, and type-check commands at the root.
+- Create `apps/docs` with a home page and sample guide, `apps/admin` with its React entry point, and `apps/api` with `app.ts`, `server.ts`, and `GET /api/health`. Connect the panel to that route to verify the HTTP path. [npm workspaces](https://docs.npmjs.com/cli/v11/using-npm/workspaces/) · [Express routing](https://expressjs.com/en/5x/guide/routing/) · [Docusaurus navigation](https://docusaurus.io/docs/sidebar/autogenerated)
+- **Acceptance.** `npm ci` installs the repository from the root. Docusaurus shows the guide, Vite serves the panel, and the panel receives JSON from Express through the development proxy.
 
-## Fase 2 · Comprobar la estructura compilada
+## Phase 2 · Verify the production build
 
-Esta fase comprueba que una guía, el panel y la API funcionen bajo las rutas que Flight7 usará.
+Confirm that a guide, the panel, and the API work under the paths Flight7 will use.
 
-- Configurar CI para instalar desde el lockfile, comprobar tipos y compilar las tres aplicaciones. Servir los artefactos compilados en un entorno de prueba con el reparto de rutas indicado arriba. [Compilación de Vite](https://vite.dev/guide/build) · [Despliegue de Docusaurus](https://docusaurus.io/docs/deployment)
-- **Cierre.** Abrir directamente la guía de ejemplo y una ruta interna del panel. Confirmar que los recursos de Vite cargan bajo `/admin/`, que `/api/health` responde con JSON y que una ruta de API inexistente conserva su 404 JSON. Los siguientes módulos se incorporan según las fases de acceso, edición, medios y publicación del plan general.
+- Configure CI to install from the lockfile, check types, and build all three applications. Serve the built artifacts in a test environment using the routing described above. [Vite builds](https://vite.dev/guide/build) · [Docusaurus deployment](https://docusaurus.io/docs/deployment)
+- **Acceptance.** Open the sample guide and an internal panel route directly. Verify that Vite assets load below `/admin/`, `/api/health` returns JSON, and an unknown API route still returns a JSON 404. Add the remaining modules during the access, editing, media, and publishing phases in the overall plan.

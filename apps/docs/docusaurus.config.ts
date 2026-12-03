@@ -4,7 +4,7 @@ import { remarkVideo } from '@flight7/content/docusaurus';
 
 const config: Config = {
   title: 'Flight7',
-  tagline: 'Documentación de proyectos QGIS',
+  tagline: 'QGIS project documentation',
   url: process.env.DOCS_SITE_URL ?? 'http://localhost:3000',
   baseUrl: '/',
   favicon: 'img/flyght7-logo.png',
@@ -15,8 +15,8 @@ const config: Config = {
   onBrokenAnchors: 'throw',
   onDuplicateRoutes: 'throw',
   i18n: {
-    defaultLocale: 'es',
-    locales: ['es'],
+    defaultLocale: 'en',
+    locales: ['en'],
   },
   markdown: {
     format: 'detect',
@@ -49,11 +49,11 @@ const config: Config = {
       title: 'Flight7',
       logo: {alt: 'Logo de FLYGHT7', src: 'img/flyght7-logo.png'},
       items: [
-        {to: '/', label: 'Catálogo', position: 'left', activeBaseRegex: '^/$'},
+        {to: '/', label: 'Catalog', position: 'left', activeBaseRegex: '^/$'},
         {
           type: 'docSidebar',
           sidebarId: 'projects',
-          label: 'Proyectos',
+          label: 'Projects',
           position: 'left',
         },
       ],

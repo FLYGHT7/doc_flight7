@@ -2,7 +2,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { createPool, inTransaction } from "./pool.ts";
 
 const connection = process.env.DATABASE_URL;
-if (!connection) throw new Error("DATABASE_URL es obligatorio para aplicar migraciones.");
+if (!connection) throw new Error("DATABASE_URL is required to run database migrations.");
 
 const directory = new URL("../../migrations/", import.meta.url);
 const names = (await readdir(directory)).filter((name) => /^\d{3}-[a-z-]+\.sql$/.test(name)).sort();
@@ -16,7 +16,7 @@ try {
       if (applied.rowCount) continue;
       await db.query(await readFile(new URL(name, directory), "utf8"));
       await db.query("INSERT INTO schema_migrations (name) VALUES ($1)", [name]);
-      console.log(`Migración aplicada: ${name}`);
+      console.log(`Applied migration: ${name}`);
     }
   });
 } finally {

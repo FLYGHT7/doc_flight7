@@ -8,7 +8,7 @@ import { createApp } from "../../api/dist/app.js";
 const host = "127.0.0.1";
 const adminDirectory = fileURLToPath(new URL("../", import.meta.url));
 
-test("el panel en desarrollo sirve su ruta y reenvía la API a Express", async (context) => {
+test("the development admin panel serves its route and proxies the API to Express", async (context) => {
   const api = createApp().listen(0, host);
   await once(api, "listening");
   context.after(() => new Promise((resolve, reject) => {
@@ -38,7 +38,7 @@ test("el panel en desarrollo sirve su ruta y reenvía la API a Express", async (
   const panel = await fetch(`${origin}/admin/ingresar`, { headers: { Accept: "text/html" } });
   assert.equal(panel.status, 200);
   const page = await panel.text();
-  assert.match(page, /Administración \| Flight7/);
+  assert.match(page, /Administration \| Flight7/);
   assert.match(page, /\/admin\/src\/main\.tsx/);
 
   const health = await fetch(`${origin}/api/health`);

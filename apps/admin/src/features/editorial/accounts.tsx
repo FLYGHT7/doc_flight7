@@ -37,7 +37,7 @@ export function Accounts() {
     const role = form.get("role") === "admin" ? "admin" : "reader";
     const password = String(form.get("password") ?? "");
     if (password.length < 12 || new TextEncoder().encode(password).length > 512) {
-      setError("La contraseña debe tener al menos 12 caracteres y no superar 512 bytes.");
+      setError("The password must be at least 12 characters and no more than 512 bytes.");
       return;
     }
 
@@ -53,7 +53,7 @@ export function Accounts() {
       });
       setAccounts((current) => [...current, account].sort((first, second) => first.email.localeCompare(second.email)));
       setCreating(false);
-      setNotice("Cuenta creada. Actívala para permitir el ingreso.");
+      setNotice("Account created. Activate it to allow sign-in.");
     } catch (error) {
       setError(errorMessage(error));
     } finally {
@@ -62,14 +62,14 @@ export function Accounts() {
   }
 
   async function toggle(account: Account) {
-    if (account.active && !window.confirm(`¿Quieres desactivar la cuenta de ${account.name}?`)) return;
+    if (account.active && !window.confirm(`Deactivate ${account.name}'s account?`)) return;
     setChanging(account.id);
     setError("");
     setNotice("");
     try {
       const { user: updated } = await editorial.setUserActive(account.id, !account.active);
       setAccounts((current) => current.map((item) => item.id === updated.id ? updated : item));
-      setNotice(updated.active ? "Cuenta activada." : "Cuenta desactivada.");
+      setNotice(updated.active ? "Account activated." : "Account deactivated.");
     } catch (error) {
       setError(errorMessage(error));
     } finally {
@@ -80,60 +80,60 @@ export function Accounts() {
   return (
     <>
       <div className="page-heading">
-        <h1>Cuentas de acceso</h1>
+        <h1>User accounts</h1>
         {!creating && (
           <button className="button button-primary" type="button" onClick={() => {
             setError("");
             setNotice("");
             setCreating(true);
           }}>
-            Nueva cuenta
+            New account
           </button>
         )}
       </div>
       {creating && (
         <form className="form-section" onSubmit={create}>
-          <h2>Nueva cuenta</h2>
-          <label className="field">Nombre<input name="name" maxLength={160} required autoComplete="off" /></label>
-          <label className="field">Correo electrónico<input name="email" type="email" maxLength={254} required autoComplete="off" /></label>
-          <label className="field">Permiso
+          <h2>New account</h2>
+          <label className="field">Name<input name="name" maxLength={160} required autoComplete="off" /></label>
+          <label className="field">Email address<input name="email" type="email" maxLength={254} required autoComplete="off" /></label>
+          <label className="field">Role
             <select name="role">
-              <option value="reader">Lectura</option>
-              <option value="admin">Administración</option>
+              <option value="reader">Reader</option>
+              <option value="admin">Administrator</option>
             </select>
           </label>
-          <label className="field">Contraseña inicial
+          <label className="field">Initial password
             <input name="password" type="password" minLength={12} maxLength={512} required autoComplete="new-password" />
           </label>
-          <p className="field-note">La cuenta se crea inactiva.</p>
+          <p className="field-note">New accounts are inactive until enabled.</p>
           <div className="button-row">
-            <button type="submit" className="button button-primary" disabled={saving}>{saving ? "Creando…" : "Crear cuenta"}</button>
-            <button type="button" className="button" onClick={() => { setCreating(false); setError(""); }} disabled={saving}>Cancelar</button>
+            <button type="submit" className="button button-primary" disabled={saving}>{saving ? "Creating…" : "Create account"}</button>
+            <button type="button" className="button" onClick={() => { setCreating(false); setError(""); }} disabled={saving}>Cancel</button>
           </div>
         </form>
       )}
-      {loading && <p role="status">Cargando cuentas…</p>}
+      {loading && <p role="status">Loading accounts…</p>}
       {loadError && <LoadError message={loadError} retry={reload} />}
       {error && <p className="form-error" role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
       {accounts.length > 0 && (
-        <ul className="index-list" aria-label="Cuentas de Flight7">
+        <ul className="index-list" aria-label="Flight7 accounts">
           {accounts.map((account) => (
             <li key={account.id}>
               <div className="account-record">
                 <strong>{account.name}</strong>
                 <span>{account.email}</span>
-                <span>{account.role === "admin" ? "Administración" : "Lectura"} · {account.active ? "Activa" : "Inactiva"}</span>
+                <span>{account.role === "admin" ? "Administrator" : "Reader"} · {account.active ? "Active" : "Inactive"}</span>
               </div>
               {account.id !== user?.id && (
                 <button
                   className="button"
                   type="button"
                   disabled={Boolean(changing)}
-                  aria-label={`${account.active ? "Desactivar" : "Activar"} a ${account.name}`}
+                  aria-label={`${account.active ? "Deactivate" : "Activate"} ${account.name}`}
                   onClick={() => void toggle(account)}
                 >
-                  {changing === account.id ? "Guardando…" : account.active ? "Desactivar" : "Activar"}
+                  {changing === account.id ? "Saving…" : account.active ? "Deactivate" : "Activate"}
                 </button>
               )}
             </li>

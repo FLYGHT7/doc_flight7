@@ -55,7 +55,7 @@ function CreateForm({
     const title = String(form.get("title") ?? "").trim();
     const description = String(form.get("description") ?? "").trim();
     if (!title) {
-      setError("Escribe un título.");
+      setError("Enter a title.");
       return;
     }
 
@@ -72,12 +72,12 @@ function CreateForm({
   return (
     <form className="form-section" onSubmit={submit}>
       <h2>{heading}</h2>
-      <label className="field">Título<input name="title" required maxLength={120} /></label>
-      <label className="field">Resumen<textarea name="description" rows={2} maxLength={280} /></label>
+      <label className="field">Title<input name="title" required maxLength={120} /></label>
+      <label className="field">Summary<textarea name="description" rows={2} maxLength={280} /></label>
       {error && <p className="form-error" role="alert">{error}</p>}
       <div className="button-row">
-        <button className="button button-primary" type="submit" disabled={busy}>{busy ? "Creando…" : button}</button>
-        <button className="button" type="button" onClick={onClose} disabled={busy}>Cancelar</button>
+        <button className="button button-primary" type="submit" disabled={busy}>{busy ? "Creating…" : button}</button>
+        <button className="button" type="button" onClick={onClose} disabled={busy}>Cancel</button>
       </div>
     </form>
   );
@@ -96,15 +96,15 @@ export function Projects() {
   return (
     <>
       <div className="page-heading">
-        <h1>Proyectos</h1>
-        {!creating && <button className="button button-primary" type="button" onClick={() => setCreating(true)}>Nuevo proyecto</button>}
+        <h1>Projects</h1>
+        {!creating && <button className="button button-primary" type="button" onClick={() => setCreating(true)}>New project</button>}
       </div>
-      {creating && <CreateForm heading="Nuevo proyecto" button="Crear proyecto" onCreate={create} onClose={() => setCreating(false)} />}
-      {result.state === "loading" && <p role="status">Cargando proyectos…</p>}
+      {creating && <CreateForm heading="New project" button="Create project" onCreate={create} onClose={() => setCreating(false)} />}
+      {result.state === "loading" && <p role="status">Loading projects…</p>}
       {result.state === "error" && <LoadError message={result.error} retry={result.retry} />}
-      {result.state === "ready" && result.data.length === 0 && <p>Crea un proyecto para empezar a documentar un procedimiento.</p>}
+      {result.state === "ready" && result.data.length === 0 && <p>Create a project to start documenting a procedure.</p>}
       {result.data.length > 0 && (
-        <ul className="index-list" aria-label="Proyectos de documentación">
+        <ul className="index-list" aria-label="Documentation projects">
           {result.data.map((project) => (
             <li key={project.id}>
               <Link to={`/proyectos/${encodeURIComponent(project.id)}`}>
@@ -143,26 +143,26 @@ function ProjectDocuments({ projectId }: { projectId: string }) {
 
   return (
     <>
-      <Link className="back-link" to="/">Volver a proyectos</Link>
+      <Link className="back-link" to="/">Back to projects</Link>
       <div className="page-heading">
-        <h1>{result.data.project?.title ?? "Guías del proyecto"}</h1>
+        <h1>{result.data.project?.title ?? "Project guides"}</h1>
         {result.state === "ready" && !creating && (
-          <button className="button button-primary" type="button" onClick={() => setCreating(true)}>Nueva guía</button>
+          <button className="button button-primary" type="button" onClick={() => setCreating(true)}>New guide</button>
         )}
       </div>
-      {creating && <CreateForm heading="Nueva guía" button="Crear guía" onCreate={create} onClose={() => setCreating(false)} />}
-      {result.state === "loading" && <p role="status">Cargando guías…</p>}
+      {creating && <CreateForm heading="New guide" button="Create guide" onCreate={create} onClose={() => setCreating(false)} />}
+      {result.state === "loading" && <p role="status">Loading guides…</p>}
       {result.state === "error" && <LoadError message={result.error} retry={result.retry} />}
-      {result.state === "ready" && result.data.documents.length === 0 && <p>Añade la primera guía de este proyecto.</p>}
+      {result.state === "ready" && result.data.documents.length === 0 && <p>Add the first guide to this project.</p>}
       {result.data.documents.length > 0 && (
-        <ul className="index-list" aria-label="Guías del proyecto">
+        <ul className="index-list" aria-label="Project guides">
           {result.data.documents.map((item) => (
             <li key={item.id}>
               <Link to={`/documentos/${encodeURIComponent(item.id)}`}>
                 <strong>{item.title}</strong>
                 {item.description && <span>{item.description}</span>}
               </Link>
-              <span className="list-status">{item.publishedUrl ? "Publicada" : "Borrador"}</span>
+              <span className="list-status">{item.publishedUrl ? "Published" : "Draft"}</span>
             </li>
           ))}
         </ul>
@@ -175,7 +175,7 @@ export function LoadError({ message, retry }: { message?: string; retry: () => v
   return (
     <div className="inline-notice" role="alert">
       <span>{message}</span>
-      <button className="button" type="button" onClick={retry}>Reintentar</button>
+      <button className="button" type="button" onClick={retry}>Retry</button>
     </div>
   );
 }

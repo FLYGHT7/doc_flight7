@@ -27,18 +27,18 @@ function convert(bin: string, args: string[], input: Buffer, maxBytes: number): 
       total += chunk.length;
       if (total > maxBytes) {
         child.kill("SIGKILL");
-        reject(new HttpError(422, "image_too_large", "La captura procesada supera el tamaño permitido."));
+        reject(new HttpError(422, "image_too_large", "The processed screenshot exceeds the size limit."));
       } else {
         chunks.push(chunk);
       }
     });
     child.on("error", (error: NodeJS.ErrnoException) => {
-      if (error.code === "ENOENT") reject(new HttpError(503, "image_service_unavailable", "El servicio de imágenes no está disponible."));
-      else reject(new HttpError(422, "invalid_image", "No se pudo procesar la imagen."));
+      if (error.code === "ENOENT") reject(new HttpError(503, "image_service_unavailable", "The image service is unavailable."));
+      else reject(new HttpError(422, "invalid_image", "Could not process the image."));
     });
     child.on("close", (code) => {
       if (code === 0 && total > 0 && total <= maxBytes) resolve(Buffer.concat(chunks, total));
-      else reject(new HttpError(422, "invalid_image", "Usa una imagen legible de hasta 8 000 píxeles por lado."));
+      else reject(new HttpError(422, "invalid_image", "Use a readable image with dimensions of at most 8,000 pixels per side."));
     });
     // A corrupt input can close stdin before all bytes are written.
     child.stdin.on("error", () => {});
@@ -49,9 +49,9 @@ function convert(bin: string, args: string[], input: Buffer, maxBytes: number): 
 export async function optimizeImage(bin: string, input: Buffer, mime: string): Promise<Buffer> {
   const type = rasterType(input);
   if (!type || mime !== `image/${type}`) {
-    throw new HttpError(415, "unsupported_image", "El archivo debe ser una imagen JPEG, PNG o WebP válida.");
+    throw new HttpError(415, "unsupported_image", "The file must be a valid JPEG, PNG, or WebP image.");
   }
-  if (active >= 2) throw new HttpError(429, "image_service_busy", "Hay capturas en proceso. Intenta de nuevo en un momento.");
+  if (active >= 2) throw new HttpError(429, "image_service_busy", "Screenshots are being processed. Try again in a moment.");
   active++;
   try {
     const source = `${type.toUpperCase()}:-[0]`;
@@ -59,7 +59,7 @@ export async function optimizeImage(bin: string, input: Buffer, mime: string): P
     const [width, height] = info.toString("ascii").split(" ").map(Number);
     if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 ||
         width > 8000 || height > 8000 || width * height > 16_000_000) {
-      throw new HttpError(422, "image_dimensions", "Usa una captura de hasta 16 megapíxeles.");
+      throw new HttpError(422, "image_dimensions", "Use a screenshot of up to 16 megapixels.");
     }
     return await convert(
       bin, [source, "-auto-orient", "-strip", "-resize", "1800x1800>", "-quality", "84", "WEBP:-"],

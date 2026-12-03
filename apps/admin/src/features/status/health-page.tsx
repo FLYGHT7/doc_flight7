@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { checkApiHealth } from "../../lib/api-client";
 
 const messages = {
-  pending: "Comprobando conexión…",
-  available: "API disponible",
-  unavailable: "No se pudo comprobar la conexión con la API.",
+  pending: "Checking connection…",
+  available: "API available",
+  unavailable: "Could not connect to the API.",
 };
 
 type Status = keyof typeof messages;
@@ -39,7 +39,7 @@ export function HealthPage() {
 
   return (
     <>
-      <h1>Estado de la API</h1>
+      <h1>API status</h1>
       <div className="service-row">
         <code>GET /api/health</code>
         <p className={`service-status ${status}`} role="status">
@@ -47,7 +47,7 @@ export function HealthPage() {
         </p>
       </div>
       <button className="button" type="button" disabled={status === "pending"} onClick={retry}>
-        Comprobar conexión
+        Check connection
       </button>
     </>
   );
