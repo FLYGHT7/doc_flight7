@@ -23,12 +23,12 @@ A documentation administrator can sign in to Flight7, create a project or edit i
 | Private storage | Receives draft screenshots. Optimized published images are versioned alongside their guides. The video provider manages playback and permissions. |
 | Git and continuous delivery | Keeps published Markdown and images in Git. The repository starts locally. Configure a GitHub remote and Actions for delivery to the VPS, and a GitHub App with a private repository for publishing from the panel. |
 
-The portal uses a single domain with separate routes for reading and administration. The proposal assumes **internal readership by default** until Flight7 confirms the audience. Reader access applies to HTML, JavaScript bundles, images, any future search indexes, deployed previews, and direct origin access. A draft preview requires editing permission.
+The portal uses a single domain with separate routes for public reading and authenticated administration. Published guides, bundles, and images are publicly accessible. Draft previews and unpublished screenshots require editing permission.
 
 ### Production on the Ubuntu VPS
 
 - Flight7 uses an Ubuntu VPS for production. The proxy terminates HTTPS, serves Docusaurus at `/` and the compiled panel at `/admin/`, and forwards `/api/` to Express. Use Nginx if the VPS needs a proxy for the domain. [Deploy Docusaurus](https://docusaurus.io/docs/deployment) · [Static files and proxying in Nginx](https://nginx.org/en/docs/beginners_guide.html)
-- Express listens on loopback and runs under systemd with a service account. The publisher uses its own service unit. In internal mode, the proxy checks reader access before serving static files.
+- Express listens on loopback and runs under systemd with a service account. The publisher uses its own service unit.
 - The automation builds a Docusaurus artifact identified by its commit and transfers it to the VPS. It promotes the new release after checking the files, verifies the guide URL and records the result. The previous release remains available for rollback. Editorial publishing updates the reading site and its images. The panel and API have their own deployment process.
 
 ```mermaid
@@ -81,7 +81,7 @@ The managed format supports paragraphs, headings, emphasis, lists, links, GFM ta
 
 ## Phase 0 · Decisions and feasibility test
 
-Verify that the team can edit a representative guide and the portal can protect it end to end.
+Verify that the team can edit a representative guide and readers can open the published version without an account.
 
 - **Work.** Set up local email sign-in, initialize Git, and confirm the audience and video provider. For production, verify Ubuntu, the domain and DNS, the existing proxy, and VPS deployment access. Ask for a pilot guide with a table, screenshot, and video. Try `markdown.format: 'detect'` and client-side visual editing.
 - **References.** Use the Markdown configuration and the React integration, table, and directive examples. [Docusaurus](https://docusaurus.io/docs/markdown-features#mdx-vs-commonmark) · [Editor integration](https://mdxeditor.dev/editor/docs/getting-started#basic-usage) · [Tables](https://mdxeditor.dev/editor/docs/tables) · [Directives](https://mdxeditor.dev/editor/docs/custom-directive-editors)
@@ -99,9 +99,9 @@ Organize the three applications and deliver a browsable library so the team can 
 
 Let the initial administrator sign in and manage the team's access.
 
-- **Work.** Bootstrap the first account from the environment and store passwords with salts and hashes. Protect sessions and enforce roles on every operation. Let administrators create, activate, and disable accounts. Protect the static site according to the agreed audience. Enforce the portal origin for writes.
+- **Work.** Bootstrap the first account from the environment and store passwords with salts and hashes. Protect sessions and enforce roles on administrative operations. Let administrators create, activate, and disable accounts. Enforce the portal origin for writes.
 - **References.** Mount the identity module and apply session and authorization middleware to protected routers. [Express middleware](https://expressjs.com/en/guide/using-middleware/) · [Production security](https://expressjs.com/en/advanced/best-practice-security.html)
-- **Acceptance.** The administrator signs in, creates a reader account, and activates it. The reader can visit the catalog and is denied access to editing and publishing. Disabling the account revokes its session. Anonymous users cannot access internal resources by direct URL.
+- **Acceptance.** Anyone can visit the catalog by direct URL without signing in. The administrator signs in, creates a reader account, and activates it. Readers and anonymous visitors are denied access to editing, publishing, and drafts. Disabling an account revokes its session.
 
 ## Phase 3 · Visual editor and drafts
 
