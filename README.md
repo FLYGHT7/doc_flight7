@@ -1,6 +1,6 @@
 # Flight7 · QGIS project documentation
 
-Flight7's documentation portal presents the guides for each QGIS project in Docusaurus. Administrators use the panel to manage accounts, edit guides, and publish new versions. Published guides are stored as Markdown files (`.md`) with history in Git.
+Flight7's public documentation portal presents the guides for each QGIS project in Docusaurus. Administrators sign in to manage accounts, edit guides, and publish new versions. Published guides are stored as Markdown files (`.md`) with history in Git.
 
 The monorepo contains Docusaurus in `apps/docs`, a React and Vite administration panel in `apps/admin`, and an Express server in `apps/api`. PostgreSQL stores accounts, sessions, drafts, private screenshots, and publication requests.
 
@@ -51,7 +51,7 @@ While the services are running, you can also sign in at `http://127.0.0.1:3000/a
 
 ## Use the administration panel
 
-1. Sign in with the initial account. Under **Accounts**, create an account and activate it when the user needs access. A **Reader** can view the documentation. An **Administrator** can edit, publish, and manage accounts.
+1. Sign in with the initial administrator account. Under **Accounts**, create and activate accounts as needed. Anyone can read published documentation. An **Administrator** can edit, publish, and manage accounts.
 2. Under **Projects**, create a project or open **Road inventory**. Create a guide or open an existing one. Use the editor toolbar to add headings, lists, tables, and screenshots with alt text. To embed a video, paste a YouTube or Vimeo link your team can play.
 3. Wait for the panel to confirm the save, then open the preview. If someone else saved the same guide, keep your working text while you review the latest revision.
 4. Select **Publish** once the private publishing repository, GitHub App, and VPS are configured. The panel shows the reading link once the worker verifies the active version on the VPS.
@@ -71,7 +71,7 @@ npm run verify:dev
 npm run verify:build
 ```
 
-During the pilot, create a reader account and verify that it can open a guide and its assets. Disable it and check that its session is revoked. Publish a guide with a table, a screenshot, and a video from the panel. Confirm the Markdown file in Git and rehearse restoration in the test environment.
+During the pilot, open a published guide and its assets without signing in. Check that the API denies unauthenticated access to drafts. Publish a guide with a table, a screenshot, and a video from the panel. Confirm the Markdown file in Git and rehearse restoration in the test environment.
 
 ## Plans
 

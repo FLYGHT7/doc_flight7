@@ -1,12 +1,12 @@
 # Production on the Flight7 Ubuntu VPS
 
-The VPS serves Docusaurus at `/` and the administration panel at `/admin/`. Nginx proxies `/api/` to Express at `127.0.0.1:3001`. The reading portal uses the Flight7 session to authorize pages and static assets.
+The VPS serves public Docusaurus pages and assets at `/` and the administration panel at `/admin/`. Nginx proxies `/api/` to Express at `127.0.0.1:3001`. Editing, publishing, draft previews, and unpublished screenshots require an administrator session.
 
 Share the direct sign-in URL `/admin/ingresar` with authorized users.
 
 ## Prepare the VPS
 
-1. Choose a domain and configure HTTPS. Adapt [flight7.nginx.conf](flight7.nginx.conf) with the real domain and certificate paths. Confirm that Nginx includes `http_auth_request_module` and run `nginx -t` before reloading.
+1. Choose a domain and configure HTTPS. Adapt [flight7.nginx.conf](flight7.nginx.conf) with the real domain and certificate paths. Run `nginx -t` before reloading.
 2. Install Node 26 and ImageMagick. Adjust the Node path in the systemd units and set `IMAGE_CONVERT_BIN` to match the ImageMagick executable. Create the `flight7` API service account, the `flight7-publisher` worker account, and the `flight7-deploy` account that receives documentation releases.
 3. Install and build the application in `/srv/flight7/app`. Configure `/etc/flight7/api.env` using the [example environment file](../apps/api/.env.example). Set `SITE_ORIGIN` to the HTTPS origin without a trailing slash. Run migrations and initialize the administrator as described in the main README, explicitly loading the production environment file. Start the API with [flight7-api.service](flight7-api.service).
 4. Build the panel with `npm run build --workspace apps/admin`. Copy the contents of `apps/admin/dist/` into `/srv/flight7/panel/current/admin/`. Nginx needs read access to that directory.
@@ -34,7 +34,7 @@ The documentation workflow deploys the reading site. After an application change
 
 ## Recovery and verification
 
-- For an artifact rollback, run `sudo -u flight7-deploy /usr/local/libexec/flight7-receive-docs --rollback` on the VPS. Check the catalog and a guide URL with a reader session.
+- For an artifact rollback, run `sudo -u flight7-deploy /usr/local/libexec/flight7-receive-docs --rollback` on the VPS. Check the catalog and a guide URL in an anonymous browser session.
 - For an editorial rollback, restore an earlier publication as a draft from the history, review it, and publish the revision. This records the change in Git.
 - Back up PostgreSQL and VPS configuration to storage with Flight7-approved access. Rehearse restoration in a test environment before the pilot.
-- Confirm that an anonymous visit to a guide returns HTTP 401, the sign-in form opens at its direct URL, a reader can open the guide and its images, and only administrators can edit and publish. If a publication stalls, check the panel status and the commit's GitHub Actions runs.
+- Confirm that an anonymous visit to the catalog, a guide, and its published images returns HTTP 200. Check that the sign-in form opens and that requests to `/api/projects` without a session return HTTP 401. Only administrators can edit and publish. If a publication stalls, check the panel status and the commit's GitHub Actions runs.
