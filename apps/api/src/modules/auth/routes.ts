@@ -113,7 +113,7 @@ export function createAuthentication(pool: Pool, config: PortalConfig) {
     });
     if (!allowed) {
       response.set("Retry-After", "600");
-      throw new HttpError(429, "login_throttled", "Espera unos minutos antes de volver a intentar.");
+      throw new HttpError(429, "login_throttled", "Wait a few minutes before trying again.");
     }
 
     const found = await pool.query<{ id: string; active: boolean; password_hash: string }>(
