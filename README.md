@@ -52,7 +52,7 @@ While the services are running, you can also sign in at `http://127.0.0.1:3000/a
 ## Use the administration panel
 
 1. Sign in with the initial administrator account. Under **Accounts**, create and activate accounts as needed. Anyone can read published documentation. An **Administrator** can edit, publish, and manage accounts.
-2. Under **Projects**, create a project or open **Road inventory**. Create a guide or open an existing one. Use the editor toolbar to add headings, lists, tables, and screenshots with alt text. To embed a video, paste a YouTube or Vimeo link your team can play.
+2. Under **Projects**, create a project or open an existing one. Create a guide or open an existing one. Use the editor toolbar to add headings, lists, tables, and screenshots with alt text. To embed a video, paste a YouTube or Vimeo link your team can play.
 3. Wait for the panel to confirm the save, then open the preview. If someone else saved the same guide, keep your working text while you review the latest revision.
 4. Select **Publish** once the private publishing repository, GitHub App, and VPS are configured. The panel shows the reading link once the worker verifies the active version on the VPS.
 
