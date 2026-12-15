@@ -1,10 +1,10 @@
-# Flight7 · QGIS project documentation
+# FLYGHT7 · QGIS project documentation
 
-Flight7's public documentation portal presents the guides for each QGIS project in Docusaurus. Administrators sign in to manage accounts, edit guides, and publish new versions. Published guides are stored as Markdown files (`.md`) with history in Git.
+FLYGHT7's public documentation portal presents the guides for each QGIS project in Docusaurus. Administrators sign in to manage accounts, edit guides, and publish new versions. Published guides are stored as Markdown files (`.md`) with history in Git.
 
 The monorepo contains Docusaurus in `apps/docs`, a React and Vite administration panel in `apps/admin`, and an Express server in `apps/api`. PostgreSQL stores accounts, sessions, drafts, private screenshots, and publication requests.
 
-During development, the services run locally. In production, the Flight7 Ubuntu VPS also hosts PostgreSQL. The [VPS guide](deploy/README.md) covers the domain, Nginx, systemd, and automated deployment.
+During development, the services run locally. In production, the FLYGHT7 Ubuntu VPS also hosts PostgreSQL. The [VPS guide](deploy/README.md) covers the domain, Nginx, systemd, and automated deployment.
 
 ## Local development
 

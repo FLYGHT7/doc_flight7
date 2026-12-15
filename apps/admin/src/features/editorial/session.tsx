@@ -120,7 +120,7 @@ export function Login() {
 
   return (
     <section className="login-panel">
-      <h1>{session.user ? "Flight7 documentation" : "Sign in"}</h1>
+      <h1>{session.user ? "FLYGHT7 documentation" : "Sign in"}</h1>
       {session.user ? (
         <>
           <p>Your account can read the documentation.</p>

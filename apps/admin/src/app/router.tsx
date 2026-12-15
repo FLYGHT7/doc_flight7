@@ -14,7 +14,7 @@ function Header() {
     <header className="shell-header">
       <Link className="brand" to="/">
         <img className="brand-mark" src={`${import.meta.env.BASE_URL}flyght7-logo.png`} alt="" width="32" height="32" />
-        Flight7
+        FLYGHT7
       </Link>
       <nav aria-label="Administration panel">
         {user?.role === "admin" && (

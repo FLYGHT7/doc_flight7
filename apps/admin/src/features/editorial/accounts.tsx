@@ -117,7 +117,7 @@ export function Accounts() {
       {error && <p className="form-error" role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
       {accounts.length > 0 && (
-        <ul className="index-list" aria-label="Flight7 accounts">
+        <ul className="index-list" aria-label="FLYGHT7 accounts">
           {accounts.map((account) => (
             <li key={account.id}>
               <div className="account-record">

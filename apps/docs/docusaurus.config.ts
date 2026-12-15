@@ -3,7 +3,7 @@ import type {Options, ThemeConfig} from '@docusaurus/preset-classic';
 import { remarkVideo } from '@flight7/content/docusaurus';
 
 const config: Config = {
-  title: 'Flight7',
+  title: 'FLYGHT7',
   tagline: 'QGIS project documentation',
   url: process.env.DOCS_SITE_URL ?? 'http://localhost:3000',
   baseUrl: '/',
@@ -46,7 +46,7 @@ const config: Config = {
   ],
   themeConfig: {
     navbar: {
-      title: 'Flight7',
+      title: 'FLYGHT7',
       logo: {alt: 'Logo de FLYGHT7', src: 'img/flyght7-logo.png'},
       items: [
         {to: '/', label: 'Catalog', position: 'left', activeBaseRegex: '^/$'},

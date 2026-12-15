@@ -1,4 +1,4 @@
-# Production on the Flight7 Ubuntu VPS
+# Production on the FLYGHT7 Ubuntu VPS
 
 The VPS serves public Docusaurus pages and assets at `/` and the administration panel at `/admin/`. Nginx proxies `/api/` to Express at `127.0.0.1:3001`. Editing, publishing, draft previews, and unpublished screenshots require an administrator session.
 
@@ -36,5 +36,5 @@ The documentation workflow deploys the reading site. After an application change
 
 - For an artifact rollback, run `sudo -u flight7-deploy /usr/local/libexec/flight7-receive-docs --rollback` on the VPS. Check the catalog and a guide URL in an anonymous browser session.
 - For an editorial rollback, restore an earlier publication as a draft from the history, review it, and publish the revision. This records the change in Git.
-- Back up PostgreSQL and VPS configuration to storage with Flight7-approved access. Rehearse restoration in a test environment before the pilot.
+- Back up PostgreSQL and VPS configuration to storage with FLYGHT7-approved access. Rehearse restoration in a test environment before the pilot.
 - Confirm that an anonymous visit to the catalog, a guide, and its published images returns HTTP 200. Check that the sign-in form opens and that requests to `/api/projects` without a session return HTTP 401. Only administrators can edit and publish. If a publication stalls, check the panel status and the commit's GitHub Actions runs.

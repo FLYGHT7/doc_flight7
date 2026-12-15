@@ -38,7 +38,7 @@ test("the development admin panel serves its route and proxies the API to Expres
   const panel = await fetch(`${origin}/admin/ingresar`, { headers: { Accept: "text/html" } });
   assert.equal(panel.status, 200);
   const page = await panel.text();
-  assert.match(page, /Administration \| Flight7/);
+  assert.match(page, /Administration \| FLYGHT7/);
   assert.match(page, /\/admin\/src\/main\.tsx/);
 
   const health = await fetch(`${origin}/api/health`);
