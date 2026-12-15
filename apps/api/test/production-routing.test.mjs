@@ -39,14 +39,14 @@ test("the production build preserves its routes, assets, and JSON responses", as
     assert.ok(catalogPage.includes("QGIS project guides"));
     assert.doesNotMatch(catalogPage, /Manage documentation|href=["'][^"']*\/admin(?:\/|["'])/i);
 
-    const guide = await fetch(`${origin}/proyectos/inventario-vial/actualizar-capas/`);
+    const guide = await fetch(`${origin}/proyectos/qpansopy/`);
     assert.equal(guide.status, 200);
     assert.match(guide.headers.get("content-type") ?? "", /^text\/html\b/);
     const page = await guide.text();
-    assert.ok(page.includes("Update layers"));
-    assert.ok(page.includes("Example fields"));
+    assert.ok(page.includes("qpansopy"));
+    assert.ok(page.includes("Documented tools"));
     assert.ok(page.includes("<table"), "The guide must include a rendered Markdown table");
-    assert.ok(page.includes("id_tramo"));
+    assert.ok(page.includes("Utilities"));
   });
 
   await context.test("Vite serves the admin panel and its assets under /admin", async () => {

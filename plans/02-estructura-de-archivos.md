@@ -20,10 +20,10 @@ doc_flight7/
 │   │   ├── sidebars.ts
 │   │   ├── docs/
 │   │   │   └── proyectos/
-│   │   │       └── inventario-vial/
+│   │   │       └── qols/
 │   │   │           ├── _category_.json
 │   │   │           ├── index.md
-│   │   │           ├── actualizar-capas.md
+│   │   │           ├── preparar-proyecto.md
 │   │   │           └── media/       # Published screenshots for this project
 │   │   ├── src/
 │   │   │   ├── pages/index.tsx      # Catalog
