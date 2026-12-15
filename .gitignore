@@ -9,6 +9,9 @@ CLAUDE.md
 CLAUDE.local.md
 skills/
 
+# Local working documents (pull request drafts)
+/docs/
+
 # Local credentials and caches
 .aws/
 .envrc
