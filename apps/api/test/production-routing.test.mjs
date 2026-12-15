@@ -52,14 +52,14 @@ test("the production build preserves its routes, assets, and JSON responses", as
   await context.test("Vite serves the admin panel and its assets under /admin", async () => {
     const login = await fetch(`${origin}/admin/ingresar`);
     assert.equal(login.status, 200);
-    assert.match(await login.text(), /Administration \| Flight7/);
+    assert.match(await login.text(), /Administration \| FLYGHT7/);
 
     const panel = await fetch(`${origin}/admin/estado`);
     assert.equal(panel.status, 200);
     assert.match(panel.headers.get("content-type") ?? "", /^text\/html\b/);
     const page = await panel.text();
     assert.match(page, /<html\b[^>]*\blang="en"/);
-    assert.ok(page.includes("Administration | Flight7"));
+    assert.ok(page.includes("Administration | FLYGHT7"));
 
     for (const [extension, contentType] of [
       ["js", /^(?:text|application)\/javascript\b/],

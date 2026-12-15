@@ -9,13 +9,13 @@ export default function Catalog() {
   return (
     <Layout
       title="QGIS project documentation"
-      description="Flight7 catalog of QGIS guides and procedures"
+      description="FLYGHT7 catalog of QGIS guides and procedures"
     >
       <main className="catalog">
         <header className="catalog__intro">
           <div className="catalog__container catalog__intro-content">
             <h1>QGIS project guides</h1>
-            <p>Documentation for Flight7’s open-source aviation tools. Browse guides on charting, obstacle limitation surfaces, and procedure design.</p>
+            <p>Documentation for FLYGHT7’s open-source aviation tools. Browse guides on charting, obstacle limitation surfaces, and procedure design.</p>
           </div>
         </header>
         <section className="catalog__container catalog__projects" aria-labelledby="catalog-projects">

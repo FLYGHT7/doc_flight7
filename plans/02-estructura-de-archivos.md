@@ -2,7 +2,7 @@
 
 ## Main objective
 
-Give the Flight7 team a repository they can install and run to open the Docusaurus portal and verify that the administration panel communicates with the API. The layout identifies where each part of the [overall architecture](01-portal-documentacion-qgis.md) will be implemented.
+Give the FLYGHT7 team a repository they can install and run to open the Docusaurus portal and verify that the administration panel communicates with the API. The layout identifies where each part of the [overall architecture](01-portal-documentacion-qgis.md) will be implemented.
 
 ## Planned layout
 
@@ -115,7 +115,7 @@ Deliver all three applications with a reproducible installation.
 
 ## Phase 2 · Verify the production build
 
-Confirm that a guide, the panel, and the API work under the paths Flight7 will use.
+Confirm that a guide, the panel, and the API work under the paths FLYGHT7 will use.
 
 - Configure CI to install from the lockfile, check types, and build all three applications. Serve the built artifacts in a test environment using the routing described above. [Vite builds](https://vite.dev/guide/build) · [Docusaurus deployment](https://docusaurus.io/docs/deployment)
 - **Acceptance.** Open the sample guide and an internal panel route directly. Verify that Vite assets load below `/admin/`, `/api/health` returns JSON, and an unknown API route still returns a JSON 404. Add the remaining modules during the access, editing, media, and publishing phases in the overall plan.
